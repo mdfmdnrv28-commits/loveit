@@ -133,81 +133,194 @@ footer{margin-top:70px;background:#f6eae4;text-align:center;padding:35px 15px;co
  © Loveit shop. All rights reserved.
 </footer>
 
-<script>
-const products = [
- {id:1,name:'사랑스러운 토끼 인형',price:5000,category:'인형',emoji:'🐰',status:'판매중'},
- {id:2,name:'핑크 리본 소품',price:3000,category:'소품',emoji:'🎀',status:'판매중'},
- {id:3,name:'귀여운 곰돌이 인형',price:7000,category:'인형',emoji:'🧸',status:'판매중'},
- {id:4,name:'러빗 하트 키링',price:2000,category:'소품',emoji:'💗',status:'판매완료'},
- {id:5,name:'봄날의 꽃 장식',price:4000,category:'기타',emoji:'🌷',status:'판매중'},
- {id:6,name:'포근한 니트 가디건',price:12000,category:'패션',emoji:'🧶',status:'판매중'},
- {id:7,name:'체리 머리핀',price:2500,category:'패션',emoji:'🍒',status:'판매중'},
- {id:8,name:'작은 선물 상자',price:3500,category:'기타',emoji:'🎁',status:'판매중'}
-];
 
-let category='전체';
-let favorites=JSON.parse(localStorage.getItem('loveitFav')||'[]');
-let cart=JSON.parse(localStorage.getItem('loveitCart')||'[]');
+<script type="module">
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-function render(){
- const q=document.getElementById('searchInput').value.trim().toLowerCase();
- let list=products.filter(p=>
-  (category==='전체'||p.category===category||(category==='판매완료'&&p.status==='판매완료')) &&
-  (!q||p.name.toLowerCase().includes(q))
- );
- document.getElementById('productGrid').innerHTML=list.length?list.map(p=>`
- <article class="product">
-  <button class="heart ${favorites.includes(p.id)?'on':''}" onclick="toggleFav(${p.id})">${favorites.includes(p.id)?'♥':'♡'}</button>
-  <div class="photo">${p.emoji}</div>
-  <div class="info">
-   <div class="name">${p.name}</div>
-   <div class="price">${p.price.toLocaleString()}원</div>
-   <div class="status">${p.status==='판매완료'?'판매완료':'● '+p.status}</div>
-   ${p.status==='판매중'?`<button onclick="addCart(${p.id})" style="margin-top:12px;border:0;border-radius:18px;background:#f8e9e4;color:#a96f7e;padding:8px 12px;font-size:12px">장바구니 담기</button>`:''}
-  </div>
- </article>`).join(''):'<div class="empty">아직 상품이 없어요 ♡</div>';
- updateCounts();
+const supabase = createClient(
+  'https://zpzcuedvuzmdtkdzxpmo.supabase.co',
+  'sb_publishable_J6vhz1vuj9VQdEtdlMMJ3w_Q_0WB9EW'
+);
+
+let products = [];
+let category = '전체';
+let favorites = JSON.parse(localStorage.getItem('loveitFav') || '[]');
+let cart = JSON.parse(localStorage.getItem('loveitCart') || '[]');
+let favoritesOnly = false;
+
+function escapeHTML(value='') {
+  return String(value).replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;',
+    '"':'&quot;', "'":'&#39;'
+  }[c]));
 }
-function setCategory(c,el){
- category=c;
- document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
- el.classList.add('active');
- render();
+
+async function loadProducts() {
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = '<div class="empty">상품을 불러오는 중이에요 ♡</div>';
+
+  const { data, error } = await supabase
+    .from('products')
+    .select('*')
+    .neq('status', '숨김')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    grid.innerHTML = '<div class="empty">상품을 불러오지 못했어요. 새로고침해 주세요.</div>';
+    console.error(error);
+    return;
+  }
+
+  products = data || [];
+  render();
 }
-function toggleFav(id){
- favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
- localStorage.setItem('loveitFav',JSON.stringify(favorites));
- render();
+
+function render() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+  let list = products.filter(p => {
+    const categoryMatch =
+      category === '전체' ||
+      (category === '판매완료'
+        ? p.status === '판매완료'
+        : p.category === category);
+
+    const searchMatch = !q || p.name.toLowerCase().includes(q);
+    const favoriteMatch = !favoritesOnly || favorites.includes(p.id);
+
+    return categoryMatch && searchMatch && favoriteMatch;
+  });
+
+  const grid = document.getElementById('productGrid');
+
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty">아직 상품이 없어요 ♡</div>';
+    updateCounts();
+    return;
+  }
+
+  grid.innerHTML = list.map(p => `
+    <article class="product">
+      <button class="heart ${favorites.includes(p.id) ? 'on' : ''}"
+        data-fav="${escapeHTML(p.id)}">
+        ${favorites.includes(p.id) ? '♥' : '♡'}
+      </button>
+
+      <div class="photo">
+        ${p.image_url
+          ? `<img src="${escapeHTML(p.image_url)}"
+              alt="${escapeHTML(p.name)}"
+              style="width:100%;height:100%;object-fit:cover">`
+          : '🐰'}
+      </div>
+
+      <div class="info">
+        <div class="name">${escapeHTML(p.name)}</div>
+        <div class="price">${Number(p.price).toLocaleString()}원</div>
+        <div class="status">
+          ${escapeHTML(p.status || '판매중')}
+        </div>
+        ${p.description
+          ? `<div class="status">${escapeHTML(p.description)}</div>`
+          : ''}
+        ${p.status === '판매중'
+          ? `<button data-cart="${escapeHTML(p.id)}"
+              style="margin-top:12px;border:0;border-radius:18px;
+              background:#f8e9e4;color:#a96f7e;
+              padding:8px 12px;font-size:12px">
+              장바구니 담기
+            </button>`
+          : ''}
+      </div>
+    </article>
+  `).join('');
+
+  grid.querySelectorAll('[data-fav]').forEach(btn => {
+    btn.addEventListener('click', () => toggleFav(btn.dataset.fav));
+  });
+
+  grid.querySelectorAll('[data-cart]').forEach(btn => {
+    btn.addEventListener('click', () => addCart(btn.dataset.cart));
+  });
+
+  updateCounts();
 }
-function addCart(id){
- if(!cart.includes(id))cart.push(id);
- localStorage.setItem('loveitCart',JSON.stringify(cart));
- updateCounts();
- alert('장바구니에 담았어요 ♡');
+
+function setCategory(c, el) {
+  category = c;
+  favoritesOnly = false;
+
+  document.querySelectorAll('.categories button')
+    .forEach(b => b.classList.remove('active'));
+
+  el.classList.add('active');
+  render();
 }
-function updateCounts(){
- document.getElementById('favCount').textContent=favorites.length;
- document.getElementById('cartCount').textContent=cart.length;
+
+function toggleFav(id) {
+  favorites = favorites.includes(id)
+    ? favorites.filter(x => x !== id)
+    : [...favorites, id];
+
+  localStorage.setItem('loveitFav', JSON.stringify(favorites));
+  render();
 }
-function showFavorites(){
- category='전체';
- document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
- document.getElementById('productGrid').innerHTML=products.filter(p=>favorites.includes(p.id)).map(p=>`
- <article class="product"><div class="photo">${p.emoji}</div><div class="info"><div class="name">${p.name}</div><div class="price">${p.price.toLocaleString()}원</div></div></article>`).join('')||'<div class="empty">찜한 상품이 아직 없어요 ♡</div>';
- document.getElementById('products').scrollIntoView();
+
+function addCart(id) {
+  if (!cart.includes(id)) cart.push(id);
+
+  localStorage.setItem('loveitCart', JSON.stringify(cart));
+  updateCounts();
+  alert('장바구니에 담았어요 ♡');
 }
-function showCart(){
- const items=products.filter(p=>cart.includes(p.id));
- alert(items.length?'장바구니\\n'+items.map(p=>p.name+' - '+p.price.toLocaleString()+'원').join('\\n'):'장바구니가 비어 있어요 ♡');
+
+function updateCounts() {
+  document.getElementById('favCount').textContent = favorites.length;
+  document.getElementById('cartCount').textContent = cart.length;
 }
-function showAll(){
- category='전체';
- document.querySelectorAll('.categories button').forEach((b,i)=>b.classList.toggle('active',i===0));
- render();
- window.scrollTo({top:0,behavior:'smooth'});
+
+function showFavorites() {
+  favoritesOnly = true;
+  category = '전체';
+  render();
+  document.getElementById('products').scrollIntoView();
 }
-document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')render()});
-render();
+
+function showCart() {
+  const items = products.filter(p => cart.includes(p.id));
+
+  alert(items.length
+    ? '장바구니\n' + items.map(p =>
+        p.name + ' - ' + Number(p.price).toLocaleString() + '원'
+      ).join('\n')
+    : '장바구니가 비어 있어요 ♡');
+}
+
+function showAll() {
+  favoritesOnly = false;
+  category = '전체';
+
+  document.querySelectorAll('.categories button')
+    .forEach((b, i) => b.classList.toggle('active', i === 0));
+
+  document.getElementById('searchInput').value = '';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('searchInput')
+  .addEventListener('keydown', e => {
+    if (e.key === 'Enter') render();
+  });
+
+window.setCategory = setCategory;
+window.showFavorites = showFavorites;
+window.showCart = showCart;
+window.showAll = showAll;
+
+loadProducts();
 </script>
+
 </body>
 </html>
