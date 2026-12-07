@@ -893,39 +893,38 @@ input:focus-visible {
 <header>
  <div class="top">
   <a class="logo" href="#">Loveit <span>♡</span></a>
+    <div class="actions">
+   <button onclick="showFavorites()">♡ <span id="favCount">0</span></button>
+   <button onclick="showCart()">🛍 <span id="cartCount">0</span></button>
+  </div>
   <nav>
    <button onclick="showAll()">HOME</button>
    <button onclick="document.getElementById('products').scrollIntoView()">SHOP</button>
    <button onclick="document.getElementById('notice').scrollIntoView()">NOTICE</button>
   </nav>
-  <div class="actions">
-   <button onclick="showFavorites()">♡ <span id="favCount">0</span></button>
-   <button onclick="showCart()">🛍 <span id="cartCount">0</span></button>
-  </div>
  </div>
 </header>
 
 <section class="hero">
  <div>
-  <span class="pill">WELCOME TO LOVEIT VILLAGE</span>
+  <span class="pill">WELCOME TO LOVEIT SHOP</span>
   <h1>작은 행복이 모이는<br>러빗 상점 ♡</h1>
-  <p>사랑스러운 물건들과 함께하는<br>따뜻하고 포근한 토끼 마을에 놀러오세요!</p>
+  <p>사랑스러운 물건들과 함께하는<br>러빗 상점에 놀러오세요!</p>
  </div>
- <div class="rabbit">🐰🌷</div>
+ <div class="rabbit">🤍</div>
 </section>
 
 <div class="notice" id="notice">
   <strong>📮 Loveit notice</strong><br>
   ♡ 상품 문의는 편하게 해주세요.<br>
   ♡ 여러 개 구매하시면 할인해 드려요.<br>
-  ♡ 가격 조율도 가능하니 부담 없이 문의해 주세요!
  </div>
   
 <main class="main" id="products">
  <div class="section-title">
   <div>
    <h2>Lovely items ♡</h2>
-   <div class="sub">러빗 마을의 사랑스러운 상품들을 구경해 보세요.</div>
+   <div class="sub">러빗 상점의 상품들을 구경해 보세요.</div>
   </div>
  </div>
 
@@ -936,10 +935,10 @@ input:focus-visible {
 
  <div class="categories" id="categories">
   <button class="active" onclick="setCategory('전체',this)">전체</button>
-  <button onclick="setCategory('인형',this)">인형</button>
-  <button onclick="setCategory('소품',this)">소품</button>
-  <button onclick="setCategory('패션',this)">패션</button>
-  <button onclick="setCategory('기타',this)">기타</button>
+  <button onclick="setCategory('모자',this)">모자</button>
+  <button onclick="setCategory('페이스웨어',this)">페이스웨어</button>
+  <button onclick="setCategory('머리카락',this)">머리카락</button>
+  <button onclick="setCategory('눈',this)">눈</button>
   <button onclick="setCategory('판매완료',this)">판매완료</button>
  </div>
 
@@ -950,7 +949,7 @@ input:focus-visible {
 <footer>
  <div style="font:27px Jua;color:#b97889">Loveit shop ♡</div>
  A little village full of lovely things.<br>
- 오늘도 러빗 마을에 놀러 와주셔서 고마워요 🐰<br>
+ 오늘도 러빗 상점에 놀러 와주셔서 고마워요 🐰<br>
  © Loveit shop. All rights reserved.
 </footer>
 
