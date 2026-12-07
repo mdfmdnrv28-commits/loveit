@@ -574,6 +574,317 @@ footer {
     padding:9px;
   }
 }
+
+/* =================================
+   Loveit shop - Responsive refinement
+   ================================= */
+
+/* 모든 화면에서 가로 넘침 방지 */
+html,
+body {
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
+}
+
+img {
+  max-width:100%;
+}
+
+button,
+input {
+  min-height:44px;
+}
+
+.main,
+.top,
+.hero {
+  width:100%;
+}
+
+/* 상품 내용이 길어져도 카드 밖으로 넘치지 않도록 */
+.product,
+.info,
+.name,
+.status {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+.product img {
+  display:block;
+  max-width:100%;
+}
+
+.name {
+  word-break:keep-all;
+}
+
+.status {
+  line-height:1.6;
+}
+
+/* 상품 버튼 터치 편의성 */
+.product [data-cart] {
+  min-height:42px;
+  max-width:100%;
+}
+
+/* iPad 및 태블릿 가로 */
+@media (min-width:761px) and (max-width:1100px) {
+  .top {
+    padding-left:22px;
+    padding-right:22px;
+    flex-wrap:wrap;
+  }
+
+  nav {
+    gap:14px;
+  }
+
+  .grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:16px;
+  }
+
+  .hero {
+    margin-left:18px;
+    margin-right:18px;
+    width:calc(100% - 36px);
+  }
+}
+
+/* iPad 세로 및 작은 태블릿 */
+@media (min-width:601px) and (max-width:760px) {
+  .top {
+    flex-wrap:wrap;
+    padding:13px 18px;
+    gap:10px;
+  }
+
+  nav {
+    order:3;
+    width:100%;
+    justify-content:space-around;
+    border-top:1px solid #e8e5dc;
+    padding-top:7px;
+  }
+
+  .actions {
+    margin-left:auto;
+  }
+
+  .hero {
+    margin:18px 14px;
+    width:calc(100% - 28px);
+    padding:30px 22px;
+  }
+
+  .hero h1 {
+    font-size:34px;
+  }
+
+  .hero .rabbit {
+    font-size:72px;
+    padding:0 10px;
+  }
+
+  .main {
+    padding:0 18px;
+  }
+
+  .grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+  }
+
+  .photo {
+    height:auto;
+    aspect-ratio:1 / 1;
+  }
+}
+
+/* 모바일 */
+@media (max-width:600px) {
+  .top {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:8px;
+    padding:10px 13px;
+  }
+
+  .logo {
+    min-width:0;
+  }
+
+  .actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:5px;
+  }
+
+  .actions button {
+    min-height:42px;
+    white-space:nowrap;
+  }
+
+  nav {
+    grid-column:1 / -1;
+    order:initial;
+    display:flex;
+    width:100%;
+    justify-content:space-around;
+    gap:4px;
+    padding-top:6px;
+    border-top:1px solid #e8e5dc;
+  }
+
+  nav button {
+    flex:1;
+    min-height:42px;
+    white-space:nowrap;
+  }
+
+  .hero {
+    width:calc(100% - 24px);
+    margin:14px 12px 20px;
+    min-height:180px;
+  }
+
+  .hero > div:first-child {
+    min-width:0;
+    flex:1;
+  }
+
+  .hero .rabbit {
+    flex-shrink:0;
+  }
+
+  .search {
+    width:100%;
+    min-width:0;
+  }
+
+  .search input {
+    width:0;
+    min-width:0;
+  }
+
+  .search button {
+    flex-shrink:0;
+    min-height:44px;
+  }
+
+  .categories {
+    width:100%;
+    max-width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    flex-wrap:nowrap;
+    touch-action:pan-x;
+    overscroll-behavior-x:contain;
+    scroll-snap-type:x proximity;
+  }
+
+  .categories button {
+    flex:0 0 auto;
+    scroll-snap-align:start;
+    min-height:42px;
+  }
+
+  .grid {
+    width:100%;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .product {
+    width:100%;
+    min-width:0;
+  }
+
+  .photo {
+    width:100%;
+    aspect-ratio:1 / 1;
+    height:auto;
+  }
+
+  .info {
+    min-width:0;
+  }
+
+  .price {
+    overflow-wrap:anywhere;
+  }
+
+  .notice {
+    overflow-wrap:anywhere;
+  }
+
+  footer {
+    overflow-wrap:anywhere;
+  }
+}
+
+/* 작은 모바일 */
+@media (max-width:360px) {
+  .top {
+    padding-left:10px;
+    padding-right:10px;
+  }
+
+  .actions button {
+    padding:6px 8px;
+    font-size:11px;
+  }
+
+  .hero {
+    padding:23px 15px;
+  }
+
+  .hero h1 {
+    font-size:27px;
+  }
+
+  .hero .rabbit {
+    font-size:48px;
+  }
+
+  .main {
+    padding-left:11px;
+    padding-right:11px;
+  }
+
+  .grid {
+    gap:8px;
+  }
+
+  .name {
+    font-size:12px;
+  }
+
+  .info {
+    padding:9px;
+  }
+}
+
+/* 키보드로 이용할 때도 선택 위치가 보이도록 */
+button:focus-visible,
+input:focus-visible {
+  outline:3px solid #91b5cf;
+  outline-offset:2px;
+}
+
+/* 움직임 최소화 설정을 사용하는 방문자 배려 */
+@media (prefers-reduced-motion:reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior:auto !important;
+    animation-duration:.01ms !important;
+    transition-duration:.01ms !important;
+  }
+}
+
 </style>
 
 </head>
