@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loveit shop | Admin</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box}
+body{margin:0;background:#fffaf4;color:#68564f;font-family:'Noto Sans KR',sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{background:white;padding:17px 25px;border-bottom:1px solid #f0e3dc;display:flex;justify-content:space-between;align-items:center}
+.logo{font:28px Jua;color:#bc8292}
+header a{color:#b97889;text-decoration:none;font-size:13px}
+.wrap{max-width:1000px;margin:35px auto;padding:0 18px}
+h1{font:32px Jua;color:#a97585;margin-bottom:5px}
+.sub{font-size:13px;color:#a99990;margin-bottom:28px}
+.panel{background:white;border:1px solid #f0e5df;border-radius:18px;padding:24px;margin-bottom:22px}
+h2{font:22px Jua;color:#a97585;margin:0 0 20px}
+label{display:block;font-size:13px;font-weight:600;margin:15px 0 7px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #eadbd4;border-radius:10px;background:#fffdfb;outline-color:#e6aebe;color:#68564f}
+textarea{resize:vertical;min-height:75px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btn{border:0;border-radius:20px;padding:11px 20px;background:#e8b2c0;color:white;font-weight:600}
+.btn.secondary{background:#f6ece7;color:#a97885}
+.btn.danger{background:#f5dddd;color:#ad6464}
+.btn:disabled{opacity:.5}
+.actions{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap}
+#login{max-width:420px;margin:65px auto}
+#login .btn{width:100%;margin-top:18px}
+#app{display:none}
+.product{display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid #f3eae5}
+.product:last-child{border:0}
+.thumb{width:65px;height:65px;border-radius:12px;background:#f9eee9;object-fit:cover}
+.pinfo{flex:1;min-width:0}
+.pname{font-weight:600;font-size:14px}
+.meta{font-size:12px;color:#a18e85;margin-top:5px}
+.pactions{display:flex;gap:6px;flex-wrap:wrap}
+.pactions button{padding:7px 11px;font-size:12px}
+#message{font-size:13px;margin-top:12px;color:#a97885;white-space:pre-wrap}
+#preview{max-width:130px;max-height:130px;display:none;margin-top:12px;border-radius:12px}
+#empty{text-align:center;padding:35px;color:#b5a39a}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:550px){
+ .row{grid-template-columns:1fr}
+ .panel{padding:17px}
+ .product{align-items:flex-start;flex-wrap:wrap}
+ .pactions{width:100%;margin-left:78px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">Loveit shop ♡</div>
+ <a href="./index.html">판매 사이트로 돌아가기 →</a>
+</header>
+
+<section id="login" class="panel">
+ <h1>Welcome back ♡</h1>
+ <p class="sub">Loveit shop 관리자 로그인</p>
+ <form id="loginForm">
+  <label>이메일</label>
+  <input id="email" type="email" required placeholder="관리자 이메일">
+  <label>비밀번호</label>
+  <input id="password" type="password" required placeholder="비밀번호">
+  <button class="btn" type="submit">로그인하기 ♡</button>
+ </form>
+ <div id="loginMessage"></div>
+</section>
+
+<main id="app" class="wrap">
+ <h1>Admin village 🐰</h1>
+ <p class="sub">러빗 마을의 상품을 관리하는 공간이에요.</p>
+
+ <section class="panel">
+  <h2 id="formTitle">＋ 새 상품 등록</h2>
+  <form id="productForm">
+   <input type="hidden" id="productId">
+
+   <label>상품명 *</label>
+   <input id="name" required maxlength="100" placeholder="상품 이름을 입력해 주세요">
+
+   <label>상품 설명</label>
+   <textarea id="description" placeholder="상품 설명을 입력해 주세요"></textarea>
+
+   <div class="row">
+    <div>
+     <label>판매 가격 (원) *</label>
+     <input id="price" type="number" min="0" step="1" required placeholder="5000">
+    </div>
+    <div>
+     <label>카테고리</label>
+     <select id="category">
+      <option>인형</option>
+      <option>소품</option>
+      <option>패션</option>
+      <option>기타</option>
+     </select>
+    </div>
+   </div>
+
+   <label>판매 상태</label>
+   <select id="status">
+    <option>판매중</option>
+    <option>예약중</option>
+    <option>판매완료</option>
+    <option>숨김</option>
+   </select>
+
+   <label>상품 사진</label>
+   <input id="image" type="file" accept="image/*">
+   <img id="preview" alt="상품 미리보기">
+
+   <label>
+    <input id="featured" type="checkbox" style="width:auto">
+    추천 상품으로 설정
+   </label>
+
+   <div class="actions">
+    <button class="btn" type="submit" id="saveBtn">상품 등록하기 ♡</button>
+    <button class="btn secondary" type="button" id="cancelBtn">초기화</button>
+   </div>
+   <div id="message"></div>
+  </form>
+ </section>
+
+ <section class="panel">
+  <div class="topline">
+   <h2>♡ 상품 관리</h2>
+   <button class="btn secondary" id="refreshBtn">새로고침 ↻</button>
+  </div>
+  <div id="productList">상품을 불러오는 중이에요...</div>
+ </section>
+
+ <button class="btn secondary" id="logoutBtn">로그아웃</button>
+</main>
+
+<script type="module">
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://zpzcuedvuzmdtkdzxpmo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_J6vhz1vuj9VQdEtdlMMJ3w_Q_0WB9EW';
+const ADMIN_UID = 'e5d0b31f-6628-42f6-bfcc-4905442aa541';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+let currentSession = null;
+
+function message(text, error=false) {
+ $('message').textContent = text;
+ $('message').style.color = error ? '#c16d6d' : '#a97885';
+}
+
+function escapeHTML(value='') {
+ return String(value).replace(/[&<>"']/g, c => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+async function checkAdmin() {
+ const {data:{session},error} = await supabase.auth.getSession();
+ if(error) throw error;
+ if(!session) return false;
+
+ if(session.user.id !== ADMIN_UID) {
+  await supabase.auth.signOut();
+  $('loginMessage').textContent='관리자 계정이 아닙니다.';
+  return false;
+ }
+ currentSession = session;
+ $('login').style.display='none';
+ $('app').style.display='block';
+ await loadProducts();
+ return true;
+}
+
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ $('loginMessage').textContent='로그인 중...';
+ const {data,error} = await supabase.auth.signInWithPassword({
+  email:$('email').value.trim(),
+  password:$('password').value
+ });
+ if(error) {
+  $('loginMessage').textContent='로그인 실패: '+error.message;
+  return;
+ }
+ if(data.user.id !== ADMIN_UID) {
+  await supabase.auth.signOut();
+  $('loginMessage').textContent='관리자 권한이 없는 계정입니다.';
+  return;
+ }
+ currentSession=data.session;
+ $('login').style.display='none';
+ $('app').style.display='block';
+ await loadProducts();
+});
+
+$('logoutBtn').addEventListener('click',async()=>{
+ await supabase.auth.signOut();
+ currentSession=null;
+ $('app').style.display='none';
+ $('login').style.display='block';
+});
+
+async function loadProducts(){
+ $('productList').textContent='상품을 불러오는 중...';
+ const {data,error}=await supabase.from('products')
+  .select('*').order('created_at',{ascending:false});
+
+ if(error){
+  $('productList').textContent='불러오기 실패: '+error.message;
+  return;
+ }
+ if(!data.length){
+  $('productList').innerHTML='<div id="empty">아직 등록된 상품이 없어요 ♡</div>';
+  return;
+ }
+
+ $('productList').innerHTML=data.map(p=>`
+  <div class="product">
+   ${p.image_url
+    ? `<img class="thumb" src="${escapeHTML(p.image_url)}" alt="">`
+    : '<div class="thumb" style="display:grid;place-items:center">🐰</div>'}
+   <div class="pinfo">
+    <div class="pname">${escapeHTML(p.name)}</div>
+    <div class="meta">${Number(p.price).toLocaleString()}원 · ${escapeHTML(p.category)} · ${escapeHTML(p.status)}</div>
+   </div>
+   <div class="pactions">
+    <button class="btn secondary" data-edit="${escapeHTML(p.id)}">수정</button>
+    <button class="btn danger" data-delete="${escapeHTML(p.id)}">삭제</button>
+   </div>
+  </div>
+ `).join('');
+
+ $('productList').querySelectorAll('[data-edit]').forEach(btn=>{
+  btn.addEventListener('click',()=>editProduct(btn.dataset.edit,data));
+ });
+ $('productList').querySelectorAll('[data-delete]').forEach(btn=>{
+  btn.addEventListener('click',()=>deleteProduct(btn.dataset.delete));
+ });
+}
+
+function resetForm(){
+ $('productForm').reset();
+ $('productId').value='';
+ $('formTitle').textContent='＋ 새 상품 등록';
+ $('saveBtn').textContent='상품 등록하기 ♡';
+ $('preview').style.display='none';
+ $('preview').src='';
+ message('');
+}
+
+function editProduct(id,data){
+ const p=data.find(x=>x.id===id);
+ if(!p)return;
+ $('productId').value=p.id;
+ $('name').value=p.name;
+ $('description').value=p.description||'';
+ $('price').value=p.price;
+ $('category').value=p.category||'기타';
+ $('status').value=p.status||'판매중';
+ $('featured').checked=!!p.is_featured;
+ $('formTitle').textContent='♡ 상품 수정';
+ $('saveBtn').textContent='수정 내용 저장하기';
+ if(p.image_url){
+  $('preview').src=p.image_url;
+  $('preview').style.display='block';
+ }else{
+  $('preview').style.display='none';
+ }
+ $('productForm').scrollIntoView({behavior:'smooth'});
+}
+
+$('image').addEventListener('change',()=>{
+ const file=$('image').files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/')){
+  message('이미지 파일만 업로드할 수 있어요.',true);
+  $('image').value='';
+  return;
+ }
+ if(file.size>5*1024*1024){
+  message('사진은 5MB 이하로 선택해 주세요.',true);
+  $('image').value='';
+  return;
+ }
+ $('preview').src=URL.createObjectURL(file);
+ $('preview').style.display='block';
+});
+
+$('productForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!currentSession || currentSession.user.id!==ADMIN_UID){
+  message('관리자 로그인이 필요합니다.',true);
+  return;
+ }
+
+ const id=$('productId').value;
+ const file=$('image').files[0];
+ const name=$('name').value.trim();
+
+ if(!name)return;
+
+ $('saveBtn').disabled=true;
+ message('저장하고 있어요...');
+
+ try{
+  let imageUrl=null;
+
+  if(file){
+   const ext=file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g,'')||'jpg';
+   const path=`${crypto.randomUUID()}.${ext}`;
+   const {error:uploadError}=await supabase.storage
+    .from('product-images').upload(path,file,{upsert:false});
+   if(uploadError)throw uploadError;
+
+   const {data:urlData}=supabase.storage
+    .from('product-images').getPublicUrl(path);
+   imageUrl=urlData.publicUrl;
+  }
+
+  const payload={
+   name,
+   description:$('description').value.trim(),
+   price:Number($('price').value),
+   category:$('category').value,
+   status:$('status').value,
+   is_featured:$('featured').checked
+  };
+
+  if(imageUrl)payload.image_url=imageUrl;
+
+  let result;
+  if(id){
+   result=await supabase.from('products').update(payload).eq('id',id);
+  }else{
+   result=await supabase.from('products').insert(payload);
+  }
+  if(result.error)throw result.error;
+
+  message(id?'상품을 수정했어요 ♡':'상품을 등록했어요 ♡');
+  resetForm();
+  await loadProducts();
+ }catch(error){
+  message('저장 실패: '+error.message,true);
+ }finally{
+  $('saveBtn').disabled=false;
+ }
+});
+
+async function deleteProduct(id){
+ if(!confirm('이 상품을 정말 삭제할까요?'))return;
+ const {error}=await supabase.from('products').delete().eq('id',id);
+ if(error){
+  alert('삭제 실패: '+error.message);
+  return;
+ }
+ await loadProducts();
+}
+
+$('cancelBtn').addEventListener('click',resetForm);
+$('refreshBtn').addEventListener('click',loadProducts);
+
+try{
+ await checkAdmin();
+}catch(error){
+ $('loginMessage').textContent='연결 오류: '+error.message;
+}
+</script>
+</body>
+</html>
