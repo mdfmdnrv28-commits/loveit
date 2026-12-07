@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loveit shop ♡</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
+:root {
+  --pink:#e9a9b9;
+  --deep:#b97889;
+  --cream:#fffaf2;
+  --brown:#66534c;
+  --light:#f9eee8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--brown);font-family:'Noto Sans KR',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+header{background:#fffdf9;border-bottom:1px solid #f1e6dc;position:sticky;top:0;z-index:10}
+.top{max-width:1100px;margin:auto;padding:17px 22px;display:flex;align-items:center;justify-content:space-between}
+.logo{font:32px Jua;color:var(--deep);text-decoration:none}
+.logo span{font-size:18px}
+nav{display:flex;gap:20px;align-items:center}
+nav button{border:0;background:none;color:var(--brown);font-size:14px}
+.actions button{border:1px solid #f0dce0;background:white;border-radius:20px;padding:8px 13px;color:var(--deep);margin-left:5px}
+.hero{max-width:1100px;margin:30px auto 22px;padding:45px 25px;background:#f8e9e4;border-radius:25px;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden}
+.hero h1{font:42px Jua;line-height:1.35;margin:0 0 12px;color:#a96f7e}
+.hero p{font-size:14px;line-height:1.9;color:#866f68}
+.hero .rabbit{font-size:100px;padding:10px 35px}
+.pill{display:inline-block;background:#fff9f4;color:#b97889;padding:7px 15px;border-radius:20px;font-size:12px;margin-bottom:14px}
+.main{max-width:1100px;margin:35px auto;padding:0 22px}
+.section-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px}
+h2{font:26px Jua;margin:0;color:#9f7180}
+.sub{font-size:12px;color:#ad9990;margin-top:7px}
+.search{display:flex;gap:8px;margin-bottom:20px}
+.search input{flex:1;min-width:0;border:1px solid #eadbd4;border-radius:22px;padding:12px 17px;background:white;outline:none}
+.search button{border:0;background:var(--pink);color:white;border-radius:22px;padding:0 20px}
+.categories{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:25px}
+.categories button{border:1px solid #efddd7;background:white;color:#927b73;padding:9px 16px;border-radius:20px;font-size:13px}
+.categories button.active{background:#e8b1bf;color:white;border-color:#e8b1bf}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.product{background:white;border:1px solid #f0e5df;border-radius:17px;overflow:hidden;position:relative}
+.photo{height:175px;background:#f8eee9;display:flex;align-items:center;justify-content:center;font-size:62px}
+.info{padding:14px}
+.name{font-weight:600;font-size:14px;margin-bottom:8px}
+.price{font-weight:700;color:#b97889;font-size:15px}
+.status{font-size:11px;color:#9a8a82;margin-top:8px}
+.heart{position:absolute;right:10px;top:10px;border:0;border-radius:50%;background:#fff;padding:7px;font-size:17px}
+.heart.on{color:#df829e}
+footer{margin-top:70px;background:#f6eae4;text-align:center;padding:35px 15px;color:#947e75;font-size:12px;line-height:2}
+.notice{background:white;border:1px solid #f0e5df;border-radius:14px;padding:17px 20px;margin:35px 0;font-size:13px;line-height:2}
+.empty{grid-column:1/-1;text-align:center;padding:55px;color:#ad9990}
+@media(max-width:750px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .hero{margin:18px 13px;padding:30px 20px}
+ .hero h1{font-size:31px}
+ .hero .rabbit{font-size:65px;padding:0}
+ .main{padding:0 14px}
+ nav{gap:8px}
+ nav button{font-size:12px}
+ .top{padding:13px}
+ .logo{font-size:26px}
+ .photo{height:145px}
+}
+@media(max-width:380px){.hero .rabbit{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="top">
+  <a class="logo" href="#">Loveit <span>♡</span></a>
+  <nav>
+   <button onclick="showAll()">HOME</button>
+   <button onclick="document.getElementById('products').scrollIntoView()">SHOP</button>
+   <button onclick="document.getElementById('notice').scrollIntoView()">NOTICE</button>
+  </nav>
+  <div class="actions">
+   <button onclick="showFavorites()">♡ <span id="favCount">0</span></button>
+   <button onclick="showCart()">🛍 <span id="cartCount">0</span></button>
+  </div>
+ </div>
+</header>
+
+<section class="hero">
+ <div>
+  <span class="pill">WELCOME TO LOVEIT VILLAGE</span>
+  <h1>작은 행복이 모이는<br>러빗 상점 ♡</h1>
+  <p>사랑스러운 물건들과 함께하는<br>따뜻하고 포근한 토끼 마을에 놀러오세요!</p>
+ </div>
+ <div class="rabbit">🐰🌷</div>
+</section>
+
+<main class="main" id="products">
+ <div class="section-title">
+  <div>
+   <h2>Lovely items ♡</h2>
+   <div class="sub">러빗 마을의 사랑스러운 상품들을 구경해 보세요.</div>
+  </div>
+ </div>
+
+ <div class="search">
+  <input id="searchInput" placeholder="찾으시는 상품을 검색해 보세요 ♡">
+  <button onclick="render()">검색</button>
+ </div>
+
+ <div class="categories" id="categories">
+  <button class="active" onclick="setCategory('전체',this)">전체</button>
+  <button onclick="setCategory('인형',this)">인형</button>
+  <button onclick="setCategory('소품',this)">소품</button>
+  <button onclick="setCategory('패션',this)">패션</button>
+  <button onclick="setCategory('기타',this)">기타</button>
+  <button onclick="setCategory('판매완료',this)">판매완료</button>
+ </div>
+
+ <div class="grid" id="productGrid"></div>
+
+ <div class="notice" id="notice">
+  <strong>📮 Loveit notice</strong><br>
+  ♡ 상품 문의는 편하게 해주세요.<br>
+  ♡ 여러 개 구매하시면 할인해 드려요.<br>
+  ♡ 가격 조율도 가능하니 부담 없이 문의해 주세요!
+ </div>
+</main>
+
+<footer>
+ <div style="font:27px Jua;color:#b97889">Loveit shop ♡</div>
+ A little village full of lovely things.<br>
+ 오늘도 러빗 마을에 놀러 와주셔서 고마워요 🐰<br>
+ © Loveit shop. All rights reserved.
+</footer>
+
+<script>
+const products = [
+ {id:1,name:'사랑스러운 토끼 인형',price:5000,category:'인형',emoji:'🐰',status:'판매중'},
+ {id:2,name:'핑크 리본 소품',price:3000,category:'소품',emoji:'🎀',status:'판매중'},
+ {id:3,name:'귀여운 곰돌이 인형',price:7000,category:'인형',emoji:'🧸',status:'판매중'},
+ {id:4,name:'러빗 하트 키링',price:2000,category:'소품',emoji:'💗',status:'판매완료'},
+ {id:5,name:'봄날의 꽃 장식',price:4000,category:'기타',emoji:'🌷',status:'판매중'},
+ {id:6,name:'포근한 니트 가디건',price:12000,category:'패션',emoji:'🧶',status:'판매중'},
+ {id:7,name:'체리 머리핀',price:2500,category:'패션',emoji:'🍒',status:'판매중'},
+ {id:8,name:'작은 선물 상자',price:3500,category:'기타',emoji:'🎁',status:'판매중'}
+];
+
+let category='전체';
+let favorites=JSON.parse(localStorage.getItem('loveitFav')||'[]');
+let cart=JSON.parse(localStorage.getItem('loveitCart')||'[]');
+
+function render(){
+ const q=document.getElementById('searchInput').value.trim().toLowerCase();
+ let list=products.filter(p=>
+  (category==='전체'||p.category===category||(category==='판매완료'&&p.status==='판매완료')) &&
+  (!q||p.name.toLowerCase().includes(q))
+ );
+ document.getElementById('productGrid').innerHTML=list.length?list.map(p=>`
+ <article class="product">
+  <button class="heart ${favorites.includes(p.id)?'on':''}" onclick="toggleFav(${p.id})">${favorites.includes(p.id)?'♥':'♡'}</button>
+  <div class="photo">${p.emoji}</div>
+  <div class="info">
+   <div class="name">${p.name}</div>
+   <div class="price">${p.price.toLocaleString()}원</div>
+   <div class="status">${p.status==='판매완료'?'판매완료':'● '+p.status}</div>
+   ${p.status==='판매중'?`<button onclick="addCart(${p.id})" style="margin-top:12px;border:0;border-radius:18px;background:#f8e9e4;color:#a96f7e;padding:8px 12px;font-size:12px">장바구니 담기</button>`:''}
+  </div>
+ </article>`).join(''):'<div class="empty">아직 상품이 없어요 ♡</div>';
+ updateCounts();
+}
+function setCategory(c,el){
+ category=c;
+ document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
+ el.classList.add('active');
+ render();
+}
+function toggleFav(id){
+ favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+ localStorage.setItem('loveitFav',JSON.stringify(favorites));
+ render();
+}
+function addCart(id){
+ if(!cart.includes(id))cart.push(id);
+ localStorage.setItem('loveitCart',JSON.stringify(cart));
+ updateCounts();
+ alert('장바구니에 담았어요 ♡');
+}
+function updateCounts(){
+ document.getElementById('favCount').textContent=favorites.length;
+ document.getElementById('cartCount').textContent=cart.length;
+}
+function showFavorites(){
+ category='전체';
+ document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
+ document.getElementById('productGrid').innerHTML=products.filter(p=>favorites.includes(p.id)).map(p=>`
+ <article class="product"><div class="photo">${p.emoji}</div><div class="info"><div class="name">${p.name}</div><div class="price">${p.price.toLocaleString()}원</div></div></article>`).join('')||'<div class="empty">찜한 상품이 아직 없어요 ♡</div>';
+ document.getElementById('products').scrollIntoView();
+}
+function showCart(){
+ const items=products.filter(p=>cart.includes(p.id));
+ alert(items.length?'장바구니\\n'+items.map(p=>p.name+' - '+p.price.toLocaleString()+'원').join('\\n'):'장바구니가 비어 있어요 ♡');
+}
+function showAll(){
+ category='전체';
+ document.querySelectorAll('.categories button').forEach((b,i)=>b.classList.toggle('active',i===0));
+ render();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')render()});
+render();
+</script>
+</body>
+</html>
