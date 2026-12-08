@@ -934,10 +934,15 @@ input {
 <header>
  <div class="top">
   <a class="logo" href="#">Loveit <span>♡</span></a>
-    <div class="actions">
+  <div class="actions">
    <button onclick="showFavorites()">🤍 <span id="favCount">0</span></button>
+
+   <button onclick="showNotifications()" class="notification-btn">
+     🔔 <span id="notificationCount">0</span>
+   </button>
+
    <button onclick="showCart()">🛍 <span id="cartCount">0</span></button>
-  </div>
+</div>
   <nav>
    <button onclick="showAll()">HOME</button>
    <button onclick="document.getElementById('products').scrollIntoView()">SHOP</button>
