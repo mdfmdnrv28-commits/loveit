@@ -1313,26 +1313,20 @@ async function addCart(id) {
   if (isNew) {
     cart.push(id);
     localStorage.setItem('loveitCart', JSON.stringify(cart));
+
     await recordInteraction(id, 'cart');
-  } else {
-    updateCounts();
-    alert('이미 장바구니에 담긴 상품이에요 ♡');
-  }
 
-  if (isNew) {
-    updateCounts();
-    alert('장바구니에 담았어요 ♡');
-  }
-}
+    const { error } = await supabase
+      .from('shop_cart_events')
+      .insert({
+        product_id: String(id),
+        visitor_id: currentVisitorId
+      });
 
+    if (error && error.code !== '23505') {
+      console.error('장바구니 활동 기록 실패:', error);
+    }
 
-async function addCart(id) {
-  const isNew = !cart.includes(id);
-
-  if (isNew) {
-    cart.push(id);
-    localStorage.setItem('loveitCart', JSON.stringify(cart));
-    await recordInteraction(id, 'cart');
   } else {
     updateCounts();
     alert('이미 장바구니에 담긴 상품이에요 ♡');
