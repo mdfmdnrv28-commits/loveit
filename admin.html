@@ -171,6 +171,7 @@ async function checkAdmin() {
  currentSession = session;
  $('login').style.display='none';
  $('app').style.display='block';
+ await loadCategories();
  await loadProducts();
  return true;
 }
