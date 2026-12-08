@@ -1473,7 +1473,15 @@ window.showAll = showAll;
 ensureAnonymousLogin()
   .then(async () => {
     await loadFavorites();
-async function loadNotifications() {
+    await loadNotifications();
+    await loadProducts();
+  })
+  .catch(error => {
+    console.error('방문자 로그인 실패:', error);
+    document.getElementById('productGrid').innerHTML =
+      '<div class="empty">접속에 문제가 생겼어요. 새로고침해 주세요 ♡</div>';
+  });
+  async function loadNotifications() {
   const { data, error } = await supabase
     .from('shop_notifications')
     .select('*')
@@ -1490,14 +1498,6 @@ async function loadNotifications() {
   console.log('내 알림:', data);
   console.log('읽지 않은 알림:', unreadCount);
 }
-    await loadNotifications();
-    await loadProducts();
-  })
-  .catch(error => {
-    console.error('방문자 로그인 실패:', error);
-    document.getElementById('productGrid').innerHTML =
-      '<div class="empty">접속에 문제가 생겼어요. 새로고침해 주세요 ♡</div>';
-  });
 </script>
 
 </body>
