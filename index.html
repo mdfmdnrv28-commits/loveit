@@ -1618,6 +1618,9 @@ async function readNotification(id) {
   await loadNotifications();
   await showNotifications();
 }
+window.showNotifications = showNotifications;
+window.closeNotifications = closeNotifications;
+window.readNotification = readNotification;
 </script>
 
 </body>
