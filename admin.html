@@ -87,8 +87,8 @@ textarea{resize:vertical;min-height:75px}
 
    <div class="row">
     <div>
-     <label>판매 가격 (원) *</label>
-     <input id="price" type="number" min="0" step="1" required placeholder="5000">
+    <label>판매 가격 (원)</label>
+<input id="price" type="number" min="0" step="1" placeholder="판매중 상품은 가격을 입력해 주세요">
     </div>
     <div>
      <label>카테고리</label>
@@ -146,7 +146,20 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
 let currentSession = null;
+function syncPriceRequirement() {
+  const isUnsold = $('status').value === '미판매';
 
+  $('price').required = !isUnsold;
+
+  $('price').placeholder = isUnsold
+    ? '가격 미기재 가능'
+    : '판매 가격을 입력해 주세요';
+}
+
+$('status').addEventListener('change', syncPriceRequirement);
+
+syncPriceRequirement();
+ 
 function message(text, error=false) {
  $('message').textContent = text;
  $('message').style.color = error ? '#c16d6d' : '#a97885';
@@ -279,6 +292,7 @@ function editProduct(id,data){
  $('price').value=p.price;
  $('category').value=p.category||'기타';
  $('status').value=p.status||'판매중';
+ syncPriceRequirement();
  $('featured').checked=!!p.is_featured;
  $('formTitle').textContent='♡ 상품 수정';
  $('saveBtn').textContent='수정 내용 저장하기';
@@ -342,7 +356,9 @@ $('productForm').addEventListener('submit',async e=>{
   const payload={
    name,
    description:$('description').value.trim(),
-   price:Number($('price').value),
+   price: $('price').value.trim() === ''
+  ? null
+  : Number($('price').value),
    category:$('category').value,
    status:$('status').value,
    is_featured:$('featured').checked
