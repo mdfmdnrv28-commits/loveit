@@ -1476,9 +1476,11 @@ window.setCategory = setCategory;
 window.showFavorites = showFavorites;
 window.showCart = showCart;
 window.showAll = showAll;
-
 ensureAnonymousLogin()
-  .then(() => loadProducts())
+  .then(async () => {
+    await loadFavorites();
+    await loadProducts();
+  })
   .catch(error => {
     console.error('방문자 로그인 실패:', error);
     document.getElementById('productGrid').innerHTML =
