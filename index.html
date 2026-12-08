@@ -1401,8 +1401,13 @@ window.showFavorites = showFavorites;
 window.showCart = showCart;
 window.showAll = showAll;
 
-loadProducts();
 ensureAnonymousLogin()
+  .then(() => loadProducts())
+  .catch(error => {
+    console.error('방문자 로그인 실패:', error);
+    document.getElementById('productGrid').innerHTML =
+      '<div class="empty">접속에 문제가 생겼어요. 새로고침해 주세요 ♡</div>';
+  });
 </script>
 
 </body>
