@@ -900,6 +900,24 @@ button,
 input {
   font-family: 'Nunito', 'Jua', sans-serif;
 }
+/* HOT 배지 */
+.product {
+  position: relative;
+}
+
+.hot-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #e8a6a4;
+  color: white;
+  font-family: 'Jua', sans-serif;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(180, 120, 120, 0.15);
+}
 </style>
 
 </head>
@@ -979,6 +997,19 @@ input {
 <script type="module">
 import { createClient } from
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+let favoritesOnly = false;
+
+// 방문자별 중복 집계를 막기 위한 ID
+let visitorId = localStorage.getItem('loveitVisitorId');
+
+if (!visitorId) {
+  visitorId = crypto.randomUUID();
+  localStorage.setItem('loveitVisitorId', visitorId);
+}
+
+// 상품별 HOT 집계 횟수
+let interactionCounts = {};
+
 
 const supabase = createClient(
   'https://zpzcuedvuzmdtkdzxpmo.supabase.co',
@@ -998,6 +1029,43 @@ function escapeHTML(value='') {
   }[c]));
 }
 
+
+async function loadInteractionCounts() {
+  const { data, error } = await supabase
+    .from('product_interactions')
+    .select('product_id');
+
+  if (error) {
+    console.error('HOT 집계 오류:', error);
+    return;
+  }
+
+  interactionCounts = {};
+
+  (data || []).forEach(row => {
+    const id = String(row.product_id);
+    interactionCounts[id] = (interactionCounts[id] || 0) + 1;
+  });
+}
+
+async function recordInteraction(productId, action) {
+  const { error } = await supabase
+    .from('product_interactions')
+    .insert({
+      product_id: String(productId),
+      visitor_id: visitorId,
+      action: action
+    });
+
+  // 이미 기록된 방문자는 중복 집계하지 않아요.
+  if (error && error.code !== '23505') {
+    console.error('관심 기록 오류:', error);
+  }
+
+  await loadInteractionCounts();
+  render();
+}
+
 async function loadProducts() {
   const grid = document.getElementById('productGrid');
   grid.innerHTML = '<div class="empty">상품을 불러오는 중이에요 ♡</div>';
@@ -1014,11 +1082,35 @@ async function loadProducts() {
     return;
   }
 
-  products = data || [];
-  render();
-}
+products = data || [];
+await loadInteractionCounts();
+render();
 
 function render() {
+
+  // 관심 수 기준 상위 10개 상품 선정
+  const rankedProducts = products
+    .map(p => ({
+      id: String(p.id),
+      count: interactionCounts[String(p.id)] || 0
+    }))
+    .filter(p => p.count > 0)
+    .sort((a, b) => b.count - a.count);
+
+  const hotCount = rankedProducts.length
+    ? Math.min(10, rankedProducts.length)
+    : 0;
+
+  const hotThreshold = hotCount
+    ? rankedProducts[hotCount - 1].count
+    : 0;
+
+  const hotIds = new Set(
+    rankedProducts
+      .filter(p => p.count >= hotThreshold && hotCount > 0)
+      .map(p => p.id)
+  );
+
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
 
   let list = products.filter(p => {
@@ -1042,8 +1134,11 @@ function render() {
     return;
   }
 
-  grid.innerHTML = list.map(p => `
+grid.innerHTML = list.map(p => `
     <article class="product">
+      ${hotIds.has(String(p.id))
+        ? '<span class="hot-badge">HOT ♡</span>'
+        : ''}
       <button class="heart ${favorites.includes(p.id) ? 'on' : ''}"
         data-fav="${escapeHTML(p.id)}">
         ${favorites.includes(p.id) ? '♥' : '♡'}
@@ -1100,22 +1195,43 @@ function setCategory(c, el) {
   render();
 }
 
-function toggleFav(id) {
-  favorites = favorites.includes(id)
-    ? favorites.filter(x => x !== id)
-    : [...favorites, id];
+
+async function toggleFav(id) {
+  const isAdding = !favorites.includes(id);
+
+  favorites = isAdding
+    ? [...favorites, id]
+    : favorites.filter(x => x !== id);
 
   localStorage.setItem('loveitFav', JSON.stringify(favorites));
-  render();
+
+  if (isAdding) {
+    await recordInteraction(id, 'favorite');
+  } else {
+    render();
+  }
 }
 
-function addCart(id) {
-  if (!cart.includes(id)) cart.push(id);
 
-  localStorage.setItem('loveitCart', JSON.stringify(cart));
-  updateCounts();
-  alert('장바구니에 담았어요 ♡');
+
+async function addCart(id) {
+  const isNew = !cart.includes(id);
+
+  if (isNew) {
+    cart.push(id);
+    localStorage.setItem('loveitCart', JSON.stringify(cart));
+    await recordInteraction(id, 'cart');
+  } else {
+    updateCounts();
+    alert('이미 장바구니에 담긴 상품이에요 ♡');
+  }
+
+  if (isNew) {
+    updateCounts();
+    alert('장바구니에 담았어요 ♡');
+  }
 }
+
 
 function updateCounts() {
   document.getElementById('favCount').textContent = favorites.length;
