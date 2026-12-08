@@ -1029,9 +1029,11 @@ input {
   ♡ 여러개 구매시 개별가 조율 가능해요 ⛄️<br>
   <br>
   <strong>🔔 Loveit 알림 서비스</strong><br>
-  ♡ 찜한 상품의 가격이 인하되면 알려드려요!<br>
-  ♡ 찜한 상품이 재입고되면 알려드려요!<br>
-  ♡ 다른 사람이 찜한 상품을 장바구니에 담으면 알려드려요!<br>
+  <br>
+  ♡ 찜한 상품의 가격이 인하되면 알려드려요 🫶🏻<br>
+  ♡ 찜한 상품이 미판매에서 판매중으로 변경되면 알려드려요 🫶🏻<br>
+  ♡ 다른 사람이 찜한 상품을 장바구니에 담으면 알려드려요 🫶🏻<br>
+  <br>
   <small>※ 사이트 재방문 후 알림 버튼에서 확인할 수 있어요.</small>
 </div>
   
@@ -1062,7 +1064,7 @@ input {
   <button onclick="setCategory('비지',this)">비지</button>
   <button onclick="setCategory('망토',this)">망토</button>
   <button onclick="setCategory('기타',this)">기타</button>
-  <button onclick="setCategory('판매완료',this)">판매완료</button>
+  <button onclick="setCategory('미판매',this)">미판매</button>
  </div>
 
  <div class="grid" id="productGrid"></div>
@@ -1287,11 +1289,11 @@ function render() {
 
   const list = products.filter(p => {
 
-    const categoryMatch =
-      category === '전체' ||
-      (category === '판매완료'
-        ? p.status === '판매완료'
-        : p.category === category);
+const categoryMatch =
+  category === '전체' ||
+  (category === '미판매'
+    ? p.status === '미판매'
+    : p.category === category);
 
     const searchMatch =
       !q || String(p.name).toLowerCase().includes(q);
