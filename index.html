@@ -997,7 +997,6 @@ input {
 <script type="module">
 import { createClient } from
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-let favoritesOnly = false;
 
 // 방문자별 중복 집계를 막기 위한 ID
 let visitorId = localStorage.getItem('loveitVisitorId');
@@ -1085,7 +1084,9 @@ async function loadProducts() {
 products = data || [];
 await loadInteractionCounts();
 render();
+}
 
+// 상품 목록 표시 함수
 function render() {
 
   // 관심 수 기준 상위 10개 상품 선정
