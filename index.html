@@ -1473,7 +1473,7 @@ window.showAll = showAll;
 ensureAnonymousLogin()
   .then(async () => {
     await loadFavorites();
-    async function loadNotifications() {
+async function loadNotifications() {
   const { data, error } = await supabase
     .from('shop_notifications')
     .select('*')
@@ -1490,6 +1490,7 @@ ensureAnonymousLogin()
   console.log('내 알림:', data);
   console.log('읽지 않은 알림:', unreadCount);
 }
+    await loadNotifications();
     await loadProducts();
   })
   .catch(error => {
