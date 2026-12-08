@@ -1018,7 +1018,27 @@ const supabase = createClient(
   'https://zpzcuedvuzmdtkdzxpmo.supabase.co',
   'sb_publishable_J6vhz1vuj9VQdEtdlMMJ3w_Q_0WB9EW'
 );
+let currentVisitorId = null;
 
+async function ensureAnonymousLogin() {
+  const { data: { session }, error } =
+    await supabase.auth.getSession();
+
+  if (error) throw error;
+
+  if (session) {
+    currentVisitorId = session.user.id;
+    return currentVisitorId;
+  }
+
+  const { data, error: signInError } =
+    await supabase.auth.signInAnonymously();
+
+  if (signInError) throw signInError;
+
+  currentVisitorId = data.user.id;
+  return currentVisitorId;
+}
 let products = [];
 let category = '전체';
 let favorites = JSON.parse(localStorage.getItem('loveitFav') || '[]');
