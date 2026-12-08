@@ -926,6 +926,60 @@ input {
   font-size: 13px;
   box-shadow: 0 2px 8px rgba(180, 120, 120, 0.15);
 }
+.notification-panel {
+  width: calc(100% - 40px);
+  max-width: 420px;
+  box-sizing: border-box;
+  margin: 15px auto;
+  padding: 18px;
+  background: #fffefa;
+  border: 1px solid #e8e8df;
+  border-radius: 17px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+  position: relative;
+  z-index: 10;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eeeae2;
+}
+
+.notification-header button {
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.notification-item {
+  padding: 14px 4px;
+  border-bottom: 1px solid #eeeae2;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.notification-item p {
+  margin: 0 0 5px;
+}
+
+.notification-item small {
+  color: #999;
+  font-size: 11px;
+}
+
+.notification-item button {
+  display: block;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border: 1px solid #e8e8df;
+  border-radius: 10px;
+  background: white;
+  cursor: pointer;
+  font-size: 11px;
+}
 </style>
 
 </head>
@@ -1520,6 +1574,49 @@ async function loadNotifications() {
   if (countEl) {
     countEl.textContent = unreadCount;
   }
+}
+async function showNotifications() {
+  await loadNotifications();
+
+  const panel = document.getElementById('notificationPanel');
+  const list = document.getElementById('notificationList');
+
+  panel.style.display = 'block';
+
+  if (notifications.length === 0) {
+    list.innerHTML = '<div class="empty">아직 도착한 알림이 없어요 ♡</div>';
+    return;
+  }
+
+  list.innerHTML = notifications.map(item => `
+    <div class="notification-item">
+      <p>${escapeHTML(item.message)}</p>
+      <small>${new Date(item.created_at).toLocaleString('ko-KR')}</small>
+      ${item.is_read ? '<span>읽음</span>' : `
+        <button onclick="readNotification('${item.id}')">읽음 표시</button>
+      `}
+    </div>
+  `).join('');
+}
+
+function closeNotifications() {
+  document.getElementById('notificationPanel').style.display = 'none';
+}
+async function readNotification(id) {
+  const { error } = await supabase
+    .from('shop_notifications')
+    .update({ is_read: true })
+    .eq('id', id)
+    .eq('visitor_id', currentVisitorId);
+
+  if (error) {
+    console.error('알림 읽음 처리 실패:', error);
+    alert('읽음 처리에 실패했어요. 다시 시도해 주세요 ♡');
+    return;
+  }
+
+  await loadNotifications();
+  await showNotifications();
 }
 </script>
 
