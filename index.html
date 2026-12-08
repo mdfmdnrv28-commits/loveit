@@ -1139,7 +1139,7 @@ function render() {
 grid.innerHTML = list.map(p => `
     <article class="product">
       ${hotIds.has(String(p.id))
-        ? '<span class="hot-badge">HOT ♡</span>'
+        ? '<span class="hot-badge">HOT 🔥</span>'
         : ''}
       <button class="heart ${favorites.includes(p.id) ? 'on' : ''}"
         data-fav="${escapeHTML(p.id)}">
