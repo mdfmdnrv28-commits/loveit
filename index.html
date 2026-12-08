@@ -1074,18 +1074,6 @@ input {
 import { createClient } from
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-// 방문자별 중복 집계를 막기 위한 ID
-let visitorId = localStorage.getItem('loveitVisitorId');
-
-if (!visitorId) {
-  visitorId = crypto.randomUUID();
-  localStorage.setItem('loveitVisitorId', visitorId);
-}
-
-// 상품별 HOT 집계 횟수
-let interactionCounts = {};
-
-
 const supabase = createClient(
   'https://zpzcuedvuzmdtkdzxpmo.supabase.co',
   'sb_publishable_J6vhz1vuj9VQdEtdlMMJ3w_Q_0WB9EW',
@@ -1098,9 +1086,47 @@ const supabase = createClient(
     }
   }
 );
+
+// 방문자 구분
+let visitorId = localStorage.getItem('loveitVisitorId');
+
+if (!visitorId) {
+  visitorId = crypto.randomUUID();
+  localStorage.setItem('loveitVisitorId', visitorId);
+}
+
 let currentVisitorId = null;
+
+let products = [];
 let notifications = [];
-  
+let interactionCounts = {};
+
+let category = '전체';
+
+let favorites = JSON.parse(
+  localStorage.getItem('loveitFav') || '[]'
+).map(String);
+
+let cart = JSON.parse(
+  localStorage.getItem('loveitCart') || '[]'
+).map(String);
+
+let favoritesOnly = false;
+
+
+// HTML 안전 처리
+function escapeHTML(value = '') {
+  return String(value).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+
+// 익명 방문자 로그인
 async function ensureAnonymousLogin() {
   const { data: { session }, error } =
     await supabase.auth.getSession();
@@ -1109,7 +1135,7 @@ async function ensureAnonymousLogin() {
 
   if (session) {
     currentVisitorId = session.user.id;
-    return currentVisitorId;
+    return;
   }
 
   const { data, error: signInError } =
@@ -1118,22 +1144,47 @@ async function ensureAnonymousLogin() {
   if (signInError) throw signInError;
 
   currentVisitorId = data.user.id;
-  return currentVisitorId;
-}
-let products = [];
-let category = '전체';
-let favorites = JSON.parse(localStorage.getItem('loveitFav') || '[]');
-let cart = JSON.parse(localStorage.getItem('loveitCart') || '[]');
-let favoritesOnly = false;
-
-function escapeHTML(value='') {
-  return String(value).replace(/[&<>"']/g, c => ({
-    '&':'&amp;', '<':'&lt;', '>':'&gt;',
-    '"':'&quot;', "'":'&#39;'
-  }[c]));
 }
 
 
+// 기존 찜 목록과 Supabase 동기화
+async function loadFavorites() {
+
+  for (const id of favorites) {
+    const { error } = await supabase
+      .from('shop_favorites')
+      .insert({
+        product_id: String(id),
+        visitor_id: currentVisitorId
+      });
+
+    if (error && error.code !== '23505') {
+      console.error('기존 찜 저장 실패:', error);
+    }
+  }
+
+  const { data, error } = await supabase
+    .from('shop_favorites')
+    .select('product_id')
+    .eq('visitor_id', currentVisitorId);
+
+  if (error) {
+    console.error('찜 목록 불러오기 실패:', error);
+    return;
+  }
+
+  favorites = (data || []).map(item =>
+    String(item.product_id)
+  );
+
+  localStorage.setItem(
+    'loveitFav',
+    JSON.stringify(favorites)
+  );
+}
+
+
+// HOT 집계
 async function loadInteractionCounts() {
   const { data, error } = await supabase
     .from('product_interactions')
@@ -1148,9 +1199,12 @@ async function loadInteractionCounts() {
 
   (data || []).forEach(row => {
     const id = String(row.product_id);
-    interactionCounts[id] = (interactionCounts[id] || 0) + 1;
+
+    interactionCounts[id] =
+      (interactionCounts[id] || 0) + 1;
   });
 }
+
 
 async function recordInteraction(productId, action) {
   const { error } = await supabase
@@ -1161,7 +1215,6 @@ async function recordInteraction(productId, action) {
       action: action
     });
 
-  // 이미 기록된 방문자는 중복 집계하지 않아요.
   if (error && error.code !== '23505') {
     console.error('관심 기록 오류:', error);
   }
@@ -1170,9 +1223,13 @@ async function recordInteraction(productId, action) {
   render();
 }
 
+
+// 상품 불러오기
 async function loadProducts() {
   const grid = document.getElementById('productGrid');
-  grid.innerHTML = '<div class="empty">상품을 불러오는 중이에요 ♡</div>';
+
+  grid.innerHTML =
+    '<div class="empty">상품을 불러오는 중이에요 ♡</div>';
 
   const { data, error } = await supabase
     .from('products')
@@ -1181,20 +1238,24 @@ async function loadProducts() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    grid.innerHTML = '<div class="empty">상품을 불러오지 못했어요. 새로고침해 주세요.</div>';
-    console.error(error);
+    console.error('상품 불러오기 실패:', error);
+
+    grid.innerHTML =
+      '<div class="empty">상품을 불러오지 못했어요. 새로고침해 주세요.</div>';
+
     return;
   }
 
-products = data || [];
-await loadInteractionCounts();
-render();
+  products = data || [];
+
+  await loadInteractionCounts();
+  render();
 }
 
-// 상품 목록 표시 함수
+
+// 상품 목록 표시
 function render() {
 
-  // 관심 수 기준 상위 10개 상품 선정
   const rankedProducts = products
     .map(p => ({
       id: String(p.id),
@@ -1203,9 +1264,7 @@ function render() {
     .filter(p => p.count > 0)
     .sort((a, b) => b.count - a.count);
 
-  const hotCount = rankedProducts.length
-    ? Math.min(10, rankedProducts.length)
-    : 0;
+  const hotCount = Math.min(10, rankedProducts.length);
 
   const hotThreshold = hotCount
     ? rankedProducts[hotCount - 1].count
@@ -1217,17 +1276,23 @@ function render() {
       .map(p => p.id)
   );
 
-  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const q = document
+    .getElementById('searchInput')
+    .value.trim().toLowerCase();
 
-  let list = products.filter(p => {
+  const list = products.filter(p => {
+
     const categoryMatch =
       category === '전체' ||
       (category === '판매완료'
         ? p.status === '판매완료'
         : p.category === category);
 
-    const searchMatch = !q || p.name.toLowerCase().includes(q);
-    const favoriteMatch = !favoritesOnly || favorites.includes(p.id);
+    const searchMatch =
+      !q || String(p.name).toLowerCase().includes(q);
+
+    const favoriteMatch =
+      !favoritesOnly || favorites.includes(String(p.id));
 
     return categoryMatch && searchMatch && favoriteMatch;
   });
@@ -1235,19 +1300,24 @@ function render() {
   const grid = document.getElementById('productGrid');
 
   if (!list.length) {
-    grid.innerHTML = '<div class="empty">아직 상품이 없어요 ♡</div>';
+    grid.innerHTML =
+      '<div class="empty">아직 상품이 없어요 ♡</div>';
+
     updateCounts();
     return;
   }
 
-grid.innerHTML = list.map(p => `
+  grid.innerHTML = list.map(p => `
     <article class="product">
+
       ${hotIds.has(String(p.id))
         ? '<span class="hot-badge">HOT 🔥</span>'
         : ''}
-      <button class="heart ${favorites.includes(p.id) ? 'on' : ''}"
-        data-fav="${escapeHTML(p.id)}">
-        ${favorites.includes(p.id) ? '♥' : '♡'}
+
+      <button class="heart ${
+        favorites.includes(String(p.id)) ? 'on' : ''
+      }" data-fav="${escapeHTML(p.id)}">
+        ${favorites.includes(String(p.id)) ? '♥' : '♡'}
       </button>
 
       <div class="photo">
@@ -1260,13 +1330,19 @@ grid.innerHTML = list.map(p => `
 
       <div class="info">
         <div class="name">${escapeHTML(p.name)}</div>
-        <div class="price">${Number(p.price).toLocaleString()}원</div>
+
+        <div class="price">
+          ${Number(p.price).toLocaleString()}원
+        </div>
+
         <div class="status">
           ${escapeHTML(p.status || '판매중')}
         </div>
+
         ${p.description
           ? `<div class="status">${escapeHTML(p.description)}</div>`
           : ''}
+
         ${p.status === '판매중'
           ? `<button data-cart="${escapeHTML(p.id)}"
               style="margin-top:12px;border:0;border-radius:18px;
@@ -1276,20 +1352,27 @@ grid.innerHTML = list.map(p => `
             </button>`
           : ''}
       </div>
+
     </article>
   `).join('');
 
   grid.querySelectorAll('[data-fav]').forEach(btn => {
-    btn.addEventListener('click', () => toggleFav(btn.dataset.fav));
+    btn.addEventListener('click', () => {
+      toggleFav(btn.dataset.fav);
+    });
   });
 
   grid.querySelectorAll('[data-cart]').forEach(btn => {
-    btn.addEventListener('click', () => addCart(btn.dataset.cart));
+    btn.addEventListener('click', () => {
+      addCart(btn.dataset.cart);
+    });
   });
 
   updateCounts();
 }
 
+
+// 카테고리
 function setCategory(c, el) {
   category = c;
   favoritesOnly = false;
@@ -1298,18 +1381,30 @@ function setCategory(c, el) {
     .forEach(b => b.classList.remove('active'));
 
   el.classList.add('active');
+
   render();
 }
 
 
+// 찜하기
 async function toggleFav(id) {
+  id = String(id);
+
   const isAdding = !favorites.includes(id);
 
-  favorites = isAdding
-    ? [...favorites, id]
-    : favorites.filter(x => x !== id);
+  if (isAdding) {
+    favorites.push(id);
+  } else {
+    favorites = favorites.filter(x => x !== id);
+  }
 
-  localStorage.setItem('loveitFav', JSON.stringify(favorites));
+  localStorage.setItem(
+    'loveitFav',
+    JSON.stringify(favorites)
+  );
+
+  updateCounts();
+  render();
 
   if (isAdding) {
     await recordInteraction(id, 'favorite');
@@ -1317,116 +1412,93 @@ async function toggleFav(id) {
     const { error } = await supabase
       .from('shop_favorites')
       .insert({
-        product_id: String(id),
+        product_id: id,
         visitor_id: currentVisitorId
       });
 
     if (error && error.code !== '23505') {
-      console.error('찜 정보 저장 실패:', error);
+      console.error('찜 저장 실패:', error);
     }
+
   } else {
     const { error } = await supabase
       .from('shop_favorites')
       .delete()
-      .eq('product_id', String(id))
+      .eq('product_id', id)
       .eq('visitor_id', currentVisitorId);
 
     if (error) {
-      console.error('찜 정보 삭제 실패:', error);
+      console.error('찜 삭제 실패:', error);
     }
-
-    render();
-  }
-}
-async function toggleFav(id) {
-  const isAdding = !favorites.includes(id);
-
-  favorites = isAdding
-    ? [...favorites, id]
-    : favorites.filter(x => x !== id);
-
-  localStorage.setItem('loveitFav', JSON.stringify(favorites));
-
-  if (isAdding) {
-    await recordInteraction(id, 'favorite');
-
-    const { error } = await supabase
-      .from('shop_favorites')
-      .insert({
-        product_id: String(id),
-        visitor_id: currentVisitorId
-      });
-
-    if (error && error.code !== '23505') {
-      console.error('찜 정보 저장 실패:', error);
-    }
-  } else {
-    const { error } = await supabase
-      .from('shop_favorites')
-      .delete()
-      .eq('product_id', String(id))
-      .eq('visitor_id', currentVisitorId);
-
-    if (error) {
-      console.error('찜 정보 삭제 실패:', error);
-    }
-
-    render();
   }
 }
 
 
-
+// 장바구니
 async function addCart(id) {
-  const isNew = !cart.includes(id);
+  id = String(id);
 
-  if (isNew) {
-    cart.push(id);
-    localStorage.setItem('loveitCart', JSON.stringify(cart));
-
-    await recordInteraction(id, 'cart');
-
-    const { error } = await supabase
-      .from('shop_cart_events')
-      .insert({
-        product_id: String(id),
-        visitor_id: currentVisitorId
-      });
-
-    if (error && error.code !== '23505') {
-      console.error('장바구니 활동 기록 실패:', error);
-    }
-
-  } else {
-    updateCounts();
+  if (cart.includes(id)) {
     alert('이미 장바구니에 담긴 상품이에요 ♡');
+    return;
   }
 
-  if (isNew) {
-    updateCounts();
-    alert('장바구니에 담았어요 ♡');
+  cart.push(id);
+
+  localStorage.setItem(
+    'loveitCart',
+    JSON.stringify(cart)
+  );
+
+  updateCounts();
+
+  await recordInteraction(id, 'cart');
+
+  const { error } = await supabase
+    .from('shop_cart_events')
+    .insert({
+      product_id: id,
+      visitor_id: currentVisitorId
+    });
+
+  if (error && error.code !== '23505') {
+    console.error('장바구니 활동 기록 실패:', error);
   }
+
+  alert('장바구니에 담았어요 ♡');
 }
 
 
+// 숫자 갱신
 function updateCounts() {
-  document.getElementById('favCount').textContent = favorites.length;
-  document.getElementById('cartCount').textContent = cart.length;
+  document.getElementById('favCount').textContent =
+    favorites.length;
+
+  document.getElementById('cartCount').textContent =
+    cart.length;
 }
 
+
+// 찜 목록 보기
 function showFavorites() {
   favoritesOnly = true;
   category = '전체';
+
   render();
+
   document.getElementById('products').scrollIntoView();
 }
 
 
+// 장바구니 열기
 function showCart() {
   const oldModal = document.getElementById('cartModal');
+
   if (oldModal) oldModal.remove();
 
-  const items = products.filter(p => cart.includes(p.id));
+  const items = products.filter(p =>
+    cart.includes(String(p.id))
+  );
 
   document.body.insertAdjacentHTML('beforeend', `
     <div id="cartModal" style="
@@ -1434,7 +1506,7 @@ function showCart() {
       background:rgba(40,50,60,.4);
       display:flex; align-items:center; justify-content:center;
       padding:20px;">
-      
+
       <div style="
         background:#fffdf8; width:100%; max-width:420px;
         max-height:80vh; overflow-y:auto;
@@ -1444,10 +1516,12 @@ function showCart() {
         <div style="
           display:flex; justify-content:space-between;
           align-items:center; margin-bottom:20px;">
+
           <strong style="font-size:21px;">🛍 My cart ♡</strong>
+
           <button id="closeCart" style="
             border:0; background:none; font-size:24px;
-            cursor:pointer; color:#789bb5;">×</button>
+            color:#789bb5;">×</button>
         </div>
 
         ${items.length ? items.map(p => `
@@ -1457,35 +1531,36 @@ function showCart() {
             padding:14px 0; border-bottom:1px solid #e9e5dc;">
 
             <div style="min-width:0;">
-              <div style="font-weight:bold; overflow-wrap:anywhere;">
+              <div style="font-weight:bold;overflow-wrap:anywhere;">
                 ${escapeHTML(p.name)}
               </div>
-              <div style="font-size:14px; margin-top:5px;">
+
+              <div style="font-size:14px;margin-top:5px;">
                 ${Number(p.price).toLocaleString()}원
               </div>
             </div>
 
             <button data-remove-cart="${escapeHTML(p.id)}"
               style="
-                flex-shrink:0; border:0; border-radius:14px;
-                padding:8px 12px; background:#dceaf3;
-                color:#536574; cursor:pointer;">
+                flex-shrink:0;border:0;border-radius:14px;
+                padding:8px 12px;background:#dceaf3;color:#536574;">
               빼기
             </button>
+
           </div>
         `).join('') : `
-          <p style="text-align:center; padding:25px 0;">
+          <p style="text-align:center;padding:25px 0;">
             장바구니가 비어 있어요 ♡
           </p>
         `}
 
         <button id="closeCartBottom" style="
-          width:100%; margin-top:20px; padding:13px;
-          border:0; border-radius:18px;
-          background:#dceaf3; color:#536574;
-          font-weight:bold; cursor:pointer;">
+          width:100%;margin-top:20px;padding:13px;
+          border:0;border-radius:18px;
+          background:#dceaf3;color:#536574;font-weight:bold;">
           쇼핑 계속하기
         </button>
+
       </div>
     </div>
   `);
@@ -1496,8 +1571,11 @@ function showCart() {
     modal.remove();
   }
 
-  document.getElementById('closeCart').addEventListener('click', closeCart);
-  document.getElementById('closeCartBottom').addEventListener('click', closeCart);
+  document.getElementById('closeCart')
+    .addEventListener('click', closeCart);
+
+  document.getElementById('closeCartBottom')
+    .addEventListener('click', closeCart);
 
   modal.addEventListener('click', e => {
     if (e.target === modal) closeCart();
@@ -1505,10 +1583,14 @@ function showCart() {
 
   modal.querySelectorAll('[data-remove-cart]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const id = btn.dataset.removeCart;
+      const id = String(btn.dataset.removeCart);
 
-      cart = cart.filter(x => String(x) !== String(id));
-      localStorage.setItem('loveitCart', JSON.stringify(cart));
+      cart = cart.filter(x => x !== id);
+
+      localStorage.setItem(
+        'loveitCart',
+        JSON.stringify(cart)
+      );
 
       updateCounts();
       render();
@@ -1519,38 +1601,28 @@ function showCart() {
 }
 
 
+// HOME
 function showAll() {
   favoritesOnly = false;
   category = '전체';
 
   document.querySelectorAll('.categories button')
-    .forEach((b, i) => b.classList.toggle('active', i === 0));
+    .forEach((b, i) => {
+      b.classList.toggle('active', i === 0);
+    });
 
   document.getElementById('searchInput').value = '';
+
   render();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
 }
 
-document.getElementById('searchInput')
-  .addEventListener('keydown', e => {
-    if (e.key === 'Enter') render();
-  });
 
-window.setCategory = setCategory;
-window.showFavorites = showFavorites;
-window.showCart = showCart;
-window.showAll = showAll;
-ensureAnonymousLogin()
-  .then(async () => {
-    await loadFavorites();
-    await loadNotifications();
-    await loadProducts();
-  })
-  .catch(error => {
-    console.error('방문자 로그인 실패:', error);
-    document.getElementById('productGrid').innerHTML =
-      '<div class="empty">접속에 문제가 생겼어요. 새로고침해 주세요 ♡</div>';
-  });
+// 알림 불러오기
 async function loadNotifications() {
   const { data, error } = await supabase
     .from('shop_notifications')
@@ -1569,39 +1641,57 @@ async function loadNotifications() {
     item => !item.is_read
   ).length;
 
-  const countEl = document.getElementById('notificationCount');
-
-  if (countEl) {
-    countEl.textContent = unreadCount;
-  }
+  document.getElementById('notificationCount').textContent =
+    unreadCount;
 }
-async function showNotifications() {
-  await loadNotifications();
 
+
+// 알림창 열기
+async function showNotifications() {
   const panel = document.getElementById('notificationPanel');
   const list = document.getElementById('notificationList');
 
   panel.style.display = 'block';
 
+  list.innerHTML =
+    '<div class="empty">알림을 불러오는 중이에요 ♡</div>';
+
+  await loadNotifications();
+
   if (notifications.length === 0) {
-    list.innerHTML = '<div class="empty">아직 도착한 알림이 없어요 ♡</div>';
+    list.innerHTML =
+      '<div class="empty">아직 도착한 알림이 없어요 ♡</div>';
+
     return;
   }
 
   list.innerHTML = notifications.map(item => `
     <div class="notification-item">
       <p>${escapeHTML(item.message)}</p>
-      <small>${new Date(item.created_at).toLocaleString('ko-KR')}</small>
-      ${item.is_read ? '<span>읽음</span>' : `
-        <button onclick="readNotification('${item.id}')">읽음 표시</button>
-      `}
+
+      <small>
+        ${new Date(item.created_at).toLocaleString('ko-KR')}
+      </small>
+
+      ${item.is_read
+        ? '<span>읽음</span>'
+        : `<button onclick="readNotification('${item.id}')">
+             읽음 표시
+           </button>`
+      }
     </div>
   `).join('');
 }
 
+
+// 알림창 닫기
 function closeNotifications() {
-  document.getElementById('notificationPanel').style.display = 'none';
+  document.getElementById('notificationPanel').style.display =
+    'none';
 }
+
+
+// 알림 읽음 처리
 async function readNotification(id) {
   const { error } = await supabase
     .from('shop_notifications')
@@ -1615,12 +1705,43 @@ async function readNotification(id) {
     return;
   }
 
-  await loadNotifications();
   await showNotifications();
 }
+
+
+// 검색
+document.getElementById('searchInput')
+  .addEventListener('keydown', e => {
+    if (e.key === 'Enter') render();
+  });
+
+
+// HTML 버튼에서 함수를 사용할 수 있도록 연결
+window.setCategory = setCategory;
+window.showFavorites = showFavorites;
+window.showCart = showCart;
+window.showAll = showAll;
+window.render = render;
+
 window.showNotifications = showNotifications;
 window.closeNotifications = closeNotifications;
 window.readNotification = readNotification;
+
+
+// 사이트 시작
+ensureAnonymousLogin()
+  .then(async () => {
+    await loadFavorites();
+    await loadNotifications();
+    await loadProducts();
+  })
+  .catch(error => {
+    console.error('방문자 로그인 실패:', error);
+
+    document.getElementById('productGrid').innerHTML =
+      '<div class="empty">접속에 문제가 생겼어요. 새로고침해 주세요 ♡</div>';
+  });
+
 </script>
 
 </body>
