@@ -1019,7 +1019,15 @@ let interactionCounts = {};
 
 const supabase = createClient(
   'https://zpzcuedvuzmdtkdzxpmo.supabase.co',
-  'sb_publishable_J6vhz1vuj9VQdEtdlMMJ3w_Q_0WB9EW'
+  'sb_publishable_J6vhz1vuj9VQdEtdlMMJ3w_Q_0WB9EW',
+  {
+    auth: {
+      storageKey: 'loveit-storefront-auth',
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false
+    }
+  }
 );
 let currentVisitorId = null;
 
