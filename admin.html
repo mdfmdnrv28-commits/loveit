@@ -174,7 +174,24 @@ async function checkAdmin() {
  await loadProducts();
  return true;
 }
+async function loadCategories() {
+  const { data, error } = await supabase
+    .from('shop_categories')
+    .select('name')
+    .eq('is_active', true)
+    .order('sort_order', { ascending: true });
 
+  if (error) {
+    console.error('카테고리 불러오기 실패:', error);
+    return;
+  }
+
+  const select = document.getElementById('category');
+
+  select.innerHTML = data
+    .map(item => `<option value="${item.name}">${item.name}</option>`)
+    .join('');
+}
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
  $('loginMessage').textContent='로그인 중...';
