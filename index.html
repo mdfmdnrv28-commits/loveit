@@ -1391,6 +1391,9 @@ window.showCart = showCart;
 window.showAll = showAll;
 
 loadProducts();
+ensureAnonymousLogin()
+  .then(id => console.log('익명 로그인 성공:', id))
+  .catch(error => console.error('익명 로그인 실패:', error));
 </script>
 
 </body>
