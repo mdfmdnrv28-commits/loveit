@@ -1243,7 +1243,28 @@ async function toggleFav(id) {
 
   if (isAdding) {
     await recordInteraction(id, 'favorite');
+
+    const { error } = await supabase
+      .from('shop_favorites')
+      .insert({
+        product_id: String(id),
+        visitor_id: currentVisitorId
+      });
+
+    if (error && error.code !== '23505') {
+      console.error('찜 정보 저장 실패:', error);
+    }
   } else {
+    const { error } = await supabase
+      .from('shop_favorites')
+      .delete()
+      .eq('product_id', String(id))
+      .eq('visitor_id', currentVisitorId);
+
+    if (error) {
+      console.error('찜 정보 삭제 실패:', error);
+    }
+
     render();
   }
 }
