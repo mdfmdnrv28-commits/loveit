@@ -1560,12 +1560,21 @@ function showCart() {
             align-items:center; gap:12px;
             padding:14px 0; border-bottom:1px solid #e9e5dc;">
 
-            <div style="
-              min-width:0; font-weight:bold;
-              overflow-wrap:anywhere;">
-              ${escapeHTML(p.name)}
-            </div>
+<div style="min-width:0;">
+  <div style="
+    font-size:15px;
+    font-weight:bold;
+    overflow-wrap:anywhere;">
+    ${escapeHTML(p.name)}
+  </div>
 
+  <div style="
+    font-size:12px;
+    color:#9aa8b2;
+    margin-top:4px;">
+    ${Number(p.price).toLocaleString('ko-KR')}원
+  </div>
+</div>
             <button data-remove-cart="${escapeHTML(p.id)}"
               style="
                 flex-shrink:0; border:0; border-radius:14px;
