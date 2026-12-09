@@ -1505,14 +1505,18 @@ function showFavorites() {
 }
 
 
-// 장바구니 열기
+
 function showCart() {
   const oldModal = document.getElementById('cartModal');
-
   if (oldModal) oldModal.remove();
 
   const items = products.filter(p =>
     cart.includes(String(p.id))
+  );
+
+  const total = items.reduce(
+    (sum, p) => sum + (Number(p.price) || 0),
+    0
   );
 
   document.body.insertAdjacentHTML('beforeend', `
@@ -1523,20 +1527,29 @@ function showCart() {
       padding:20px;">
 
       <div style="
-        background:#fffdf8; width:100%; max-width:420px;
-        max-height:80vh; overflow-y:auto;
+        background:#fffdf8; width:100%; max-width:440px;
+        max-height:85vh; overflow-y:auto;
         border-radius:22px; padding:24px;
         box-sizing:border-box; color:#536574;">
 
         <div style="
           display:flex; justify-content:space-between;
-          align-items:center; margin-bottom:20px;">
+          align-items:center; margin-bottom:18px;">
 
           <strong style="font-size:21px;">🛍 My cart ♡</strong>
 
           <button id="closeCart" style="
             border:0; background:none; font-size:24px;
-            color:#789bb5;">×</button>
+            color:#789bb5; cursor:pointer;">×</button>
+        </div>
+
+        <div style="
+          background:#edf4f7; border-radius:15px;
+          padding:14px 12px; margin-bottom:18px;
+          text-align:center; font-size:13px;
+          line-height:1.7; color:#617f95;">
+          장바구니를 스크린샷 찍은 후<br>
+          아래 문의하기 버튼을 눌러 사진을 보내주세요 🫶🏻
         </div>
 
         ${items.length ? items.map(p => `
@@ -1545,23 +1558,19 @@ function showCart() {
             align-items:center; gap:12px;
             padding:14px 0; border-bottom:1px solid #e9e5dc;">
 
-            <div style="min-width:0;">
-              <div style="font-weight:bold;overflow-wrap:anywhere;">
-                ${escapeHTML(p.name)}
-              </div>
-
-              <div style="font-size:14px;margin-top:5px;">
-                ${Number(p.price).toLocaleString()}원
-              </div>
+            <div style="
+              min-width:0; font-weight:bold;
+              overflow-wrap:anywhere;">
+              ${escapeHTML(p.name)}
             </div>
 
             <button data-remove-cart="${escapeHTML(p.id)}"
               style="
-                flex-shrink:0;border:0;border-radius:14px;
-                padding:8px 12px;background:#dceaf3;color:#536574;">
+                flex-shrink:0; border:0; border-radius:14px;
+                padding:8px 12px; background:#dceaf3;
+                color:#536574; cursor:pointer;">
               빼기
             </button>
-
           </div>
         `).join('') : `
           <p style="text-align:center;padding:25px 0;">
@@ -1569,12 +1578,40 @@ function showCart() {
           </p>
         `}
 
-        <button id="closeCartBottom" style="
-          width:100%;margin-top:20px;padding:13px;
-          border:0;border-radius:18px;
-          background:#dceaf3;color:#536574;font-weight:bold;">
-          쇼핑 계속하기
-        </button>
+        <div style="
+          display:flex; justify-content:space-between;
+          align-items:center; margin-top:22px;
+          padding:16px 0; border-top:1px solid #e9e5dc;">
+
+          <strong style="font-size:16px;">총 금액</strong>
+
+          <strong style="
+            font-size:21px; color:#789bb5;">
+            ${total.toLocaleString('ko-KR')}원
+          </strong>
+        </div>
+
+        <div style="
+          display:flex; gap:9px; margin-top:12px;">
+
+          <button id="closeCartBottom" style="
+            flex:1; padding:13px 8px;
+            border:0; border-radius:16px;
+            background:#dceaf3; color:#536574;
+            font-weight:bold; cursor:pointer;
+            font-size:13px;">
+            쇼핑 계속하기
+          </button>
+
+          <button id="inquiryCart" style="
+            flex:1; padding:13px 8px;
+            border:0; border-radius:16px;
+            background:#789bb5; color:white;
+            font-weight:bold; cursor:pointer;
+            font-size:13px;">
+            💌 문의하기
+          </button>
+        </div>
 
       </div>
     </div>
@@ -1591,6 +1628,15 @@ function showCart() {
 
   document.getElementById('closeCartBottom')
     .addEventListener('click', closeCart);
+
+  document.getElementById('inquiryCart')
+    .addEventListener('click', () => {
+      window.open(
+        'https://open.kakao.com/o/sq6BBdVh',
+        '_blank',
+        'noopener,noreferrer'
+      );
+    });
 
   modal.addEventListener('click', e => {
     if (e.target === modal) closeCart();
@@ -1614,6 +1660,7 @@ function showCart() {
     });
   });
 }
+
 
 
 // HOME
