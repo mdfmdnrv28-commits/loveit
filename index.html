@@ -1873,47 +1873,6 @@ function showCart() {
 
   document.getElementById('inquiryCart')
     .addEventListener('click', () => {
-      window.open('https://open.kakao.com/o/sq6BBdVh', '_blank');
-    });
-
-  modal.addEventListener('click', e => {
-    if (e.target === modal) closeCart();
-  });
-
-  modal.querySelectorAll('[data-remove-cart]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const id = String(btn.dataset.removeCart);
-
-      cart = cart.filter(x => x !== id);
-
-      localStorage.setItem(
-        'loveitCart',
-        JSON.stringify(cart)
-      );
-
-      updateCounts();
-      render();
-      closeCart();
-      showCart();
-    });
-  });
-}
-
-
-  const modal = document.getElementById('cartModal');
-
-  function closeCart() {
-    modal.remove();
-  }
-
-  document.getElementById('closeCart')
-    .addEventListener('click', closeCart);
-
-  document.getElementById('closeCartBottom')
-    .addEventListener('click', closeCart);
-
-  document.getElementById('inquiryCart')
-    .addEventListener('click', () => {
       window.open(
         'https://open.kakao.com/o/sq6BBdVh',
         '_blank',
