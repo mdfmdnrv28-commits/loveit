@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Loveit shop ♡</title>
-
+  
 <style>
 
 @font-face {
@@ -1168,59 +1168,50 @@ footer {
 }
 
 
-/* Loveit 배너 높이 줄이기 */
+
+/* Loveit 배너 공통 */
 .hero {
-  margin: 14px auto 10px;
-  padding: 16px 28px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
   gap: 12px;
+
+  width: calc(100% - 44px);
+  max-width: 1100px;
+  box-sizing: border-box;
+
+  margin: 8px auto 6px;
+  padding: 5px 18px;
+
+  background: linear-gradient(120deg, #e5eff5, #f5f1e8);
+  border: 1px solid #e5e9e6;
+  border-radius: 18px;
+  overflow: hidden;
 }
 
-.hero h1 {
-  font-size: 42px;
-  line-height: 1.2;
-  margin: 0 0 5px;
-}
-
-.hero p {
-  font-size: 15px;
-  line-height: 1.5;
+.hero .pill {
+  display: inline-block;
+  font-size: 20px;
+  padding: 6px 12px;
+  white-space: nowrap;
 }
 
 .hero .rabbit {
-  font-size: 60px;
-  padding: 0 15px;
+  font-size: 38px;
+  padding: 0;
+  flex-shrink: 0;
 }
 
-/* 모바일 */
-@media (max-width:600px) {
+/* 태블릿 */
+@media (min-width:601px) and (max-width:1024px) {
   .hero {
-    margin: 10px auto 8px;
-    padding: 12px 16px;
-    gap: 6px;
-    border-radius: 20px;
+    padding: 4px 14px;
+    margin: 7px auto 5px;
   }
 
-  .hero h1 {
-    font-size: 30px;
-    line-height: 1.2;
-    margin-bottom: 4px;
-  }
-
-  .hero p {
-    font-size: 12px;
-    line-height: 1.4;
-  }
-
-  .hero .rabbit {
-    font-size: 43px;
-    padding: 0 5px;
-  }
-}
-
-/* 아주 작은 휴대폰 */
-@media (max-width:360px) {
-  .hero h1 {
-    font-size: 26px;
+  .hero .pill {
+    font-size: 19px;
   }
 
   .hero .rabbit {
@@ -1228,122 +1219,26 @@ footer {
   }
 }
 
-
-
-/* Loveit 메인 배너 */
-.hero {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-
-  width: calc(100% - 44px);
-  max-width: 1100px;
-  box-sizing: border-box;
-
-  margin: 8px auto 6px;
-  padding: 7px 14px;
-
-  background: linear-gradient(120deg, #e5eff5, #f5f1e8);
-  border: 1px solid #e5e9e6;
-  border-radius: 18px;
-
-  overflow: hidden;
-}
-
-.hero > div:first-child {
-  min-width: 0;
-}
-
-.hero .pill {
-  display: inline-block;
-  font-size: 17px;
-  padding: 5px 10px;
-  white-space: nowrap;
-}
-
-.hero .rabbit {
-  font-size: 30px;
-  padding: 0;
-  flex-shrink: 0;
-}
-
-/* 모바일 */
+/* 모바일 - 배경 높이만 더 줄이기 */
 @media (max-width:600px) {
   .hero {
     width: calc(100% - 30px);
-    margin: 7px auto 5px;
-    padding: 5px 9px;
-    gap: 6px;
-  }
-
-  .hero .pill {
-    font-size: 13px;
-    padding: 4px 8px;
-  }
-
-  .hero .rabbit {
-    font-size: 24px;
-  }
-}
-
-/* 태블릿 */
-@media (min-width:601px) and (max-width:1024px) {
-  .hero {
-    margin: 7px auto 5px;
-    padding: 6px 12px;
-    gap: 7px;
-    border-radius: 18px;
-  }
-
-  .hero .pill {
-    font-size: 15px;
-    padding: 4px 9px;
-  }
-
-  .hero .rabbit {
-    font-size: 27px;
-  }
-}
-
-  
-/* PC - 살짝 키우기 */
-@media (min-width:1025px) {
-  .hero {
-    padding: 11px 18px;
-    margin: 10px auto 8px;
-    gap: 10px;
-  }
-
-  .hero .pill {
-    font-size: 19px;
-    padding: 6px 12px;
-  }
-
-  .hero .rabbit {
-    font-size: 34px;
-  }
-}
-
-/* 모바일 - 더 작게 */
-@media (max-width:600px) {
-  .hero {
-    padding: 3px 8px;
+    padding: 0px 8px;
     margin: 5px auto 4px;
-    gap: 4px;
+    gap: 5px;
     border-radius: 15px;
   }
 
   .hero .pill {
-    font-size: 11px;
-    padding: 3px 6px;
+    font-size: 17px;
+    padding: 5px 8px;
   }
 
   .hero .rabbit {
-    font-size: 20px;
+    font-size: 32px;
   }
 }
+
 
 
 </style>
