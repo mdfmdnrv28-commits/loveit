@@ -1712,6 +1712,7 @@ function closeNotifications() {
 }
 
 
+
 // 알림 읽음 처리
 async function readNotification(id) {
   const { error } = await supabase
@@ -1726,12 +1727,13 @@ async function readNotification(id) {
     return;
   }
 
-  // 알림 개별 삭제
-async function deleteNotification(id) {
+  await showNotifications();
+}
 
-  const confirmed = confirm(
-    '이 알림을 삭제할까요?'
-  );
+
+// 알림 개별 삭제
+async function deleteNotification(id) {
+  const confirmed = confirm('이 알림을 삭제할까요?');
 
   if (!confirmed) return;
 
@@ -1750,9 +1752,9 @@ async function deleteNotification(id) {
   await showNotifications();
 }
 
+
 // 알림 전체 삭제
 async function deleteAllNotifications() {
-
   if (notifications.length === 0) {
     alert('삭제할 알림이 없어요 ♡');
     return;
@@ -1782,6 +1784,8 @@ async function deleteAllNotifications() {
   document.getElementById('notificationList').innerHTML =
     '<div class="empty">알림이 모두 정리됐어요 ♡</div>';
 }
+
+
 
 
 // 검색
