@@ -1228,6 +1228,73 @@ footer {
   }
 }
 
+
+/* Loveit 배너 최종 디자인 */
+.hero {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+
+  width: calc(100% - 44px);
+  max-width: 1100px;
+  box-sizing: border-box;
+
+  margin: 14px auto 10px;
+  padding: 14px 24px;
+
+  background: linear-gradient(120deg, #e5eff5, #f5f1e8);
+  border: 1px solid #e5e9e6;
+  border-radius: 22px;
+
+  gap: 10px;
+  overflow: hidden;
+}
+
+.hero h1 {
+  font-size: 42px;
+  line-height: 1.2;
+  margin: 0;
+  color: #627f95;
+}
+
+.hero p {
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 5px 0 0;
+  color: #74838b;
+}
+
+.hero .rabbit {
+  font-size: 55px;
+  padding: 0 8px;
+  flex-shrink: 0;
+}
+
+/* 모바일 */
+@media (max-width:600px) {
+  .hero {
+    width: calc(100% - 30px);
+    margin: 10px auto 8px;
+    padding: 12px 14px;
+    gap: 5px;
+  }
+
+  .hero h1 {
+    font-size: 25px;
+    white-space: nowrap;
+  }
+
+  .hero p {
+    font-size: 12px;
+  }
+
+  .hero .rabbit {
+    font-size: 38px;
+    padding: 0;
+  }
+}
+
 </style>
 
 </head>
