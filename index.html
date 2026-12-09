@@ -1006,9 +1006,17 @@ input {
 </header>
 <div id="notificationPanel" class="notification-panel" style="display:none;">
   <div class="notification-header">
-    <strong>🔔 Loveit 알림</strong>
+  <strong>🔔 Loveit 알림</strong>
+
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button onclick="deleteAllNotifications()"
+      style="font-size:11px;color:#a58d82;">
+      전체 삭제
+    </button>
+
     <button onclick="closeNotifications()">✕</button>
   </div>
+</div>
 
   <div id="notificationList">
     <div class="empty">알림을 불러오는 중이에요 ♡</div>
@@ -1653,7 +1661,6 @@ async function loadNotifications() {
 }
 
 
-// 알림창 열기
 async function showNotifications() {
   const panel = document.getElementById('notificationPanel');
   const list = document.getElementById('notificationList');
@@ -1668,7 +1675,6 @@ async function showNotifications() {
   if (notifications.length === 0) {
     list.innerHTML =
       '<div class="empty">아직 도착한 알림이 없어요 ♡</div>';
-
     return;
   }
 
@@ -1680,12 +1686,20 @@ async function showNotifications() {
         ${new Date(item.created_at).toLocaleString('ko-KR')}
       </small>
 
-      ${item.is_read
-        ? '<span>읽음</span>'
-        : `<button onclick="readNotification('${item.id}')">
-             읽음 표시
-           </button>`
-      }
+      <div style="display:flex;gap:8px;margin-top:8px;">
+
+        ${item.is_read
+          ? '<span>읽음</span>'
+          : `<button onclick="readNotification('${item.id}')">
+               읽음 표시
+             </button>`
+        }
+
+        <button onclick="deleteNotification('${item.id}')">
+          삭제
+        </button>
+
+      </div>
     </div>
   `).join('');
 }
@@ -1712,7 +1726,61 @@ async function readNotification(id) {
     return;
   }
 
+  // 알림 개별 삭제
+async function deleteNotification(id) {
+
+  const confirmed = confirm(
+    '이 알림을 삭제할까요?'
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabase
+    .from('shop_notifications')
+    .delete()
+    .eq('id', id)
+    .eq('visitor_id', currentVisitorId);
+
+  if (error) {
+    console.error('알림 삭제 실패:', error);
+    alert('알림 삭제에 실패했어요. 다시 시도해 주세요 ♡');
+    return;
+  }
+
   await showNotifications();
+}
+
+// 알림 전체 삭제
+async function deleteAllNotifications() {
+
+  if (notifications.length === 0) {
+    alert('삭제할 알림이 없어요 ♡');
+    return;
+  }
+
+  const confirmed = confirm(
+    '모든 알림을 삭제할까요?\n삭제한 알림은 복구할 수 없어요.'
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabase
+    .from('shop_notifications')
+    .delete()
+    .eq('visitor_id', currentVisitorId);
+
+  if (error) {
+    console.error('전체 알림 삭제 실패:', error);
+    alert('알림 삭제에 실패했어요. 다시 시도해 주세요 ♡');
+    return;
+  }
+
+  notifications = [];
+
+  document.getElementById('notificationCount').textContent = '0';
+
+  document.getElementById('notificationList').innerHTML =
+    '<div class="empty">알림이 모두 정리됐어요 ♡</div>';
 }
 
 
@@ -1733,7 +1801,8 @@ window.render = render;
 window.showNotifications = showNotifications;
 window.closeNotifications = closeNotifications;
 window.readNotification = readNotification;
-
+window.deleteNotification = deleteNotification;
+window.deleteAllNotifications = deleteAllNotifications;
 
 // 사이트 시작
 ensureAnonymousLogin()
