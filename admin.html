@@ -973,43 +973,45 @@ let ocrWorker = null;
 // OCR 엔진 준비
 async function getOCRWorker(){
 
- if(ocrWorker) return ocrWorker;
+  if(ocrWorker) return ocrWorker;
 
- $('bulkProgress').textContent =
-  '글자 인식 기능을 준비하고 있어요...';
+  $('bulkProgress').textContent =
+    '글자 인식 기능을 준비하고 있어요...';
 
- // 일반 CDN 스크립트 방식으로 불러오기
- if(!window.Tesseract){
+  if(!window.Tesseract){
 
-  await new Promise((resolve,reject)=>{
+    await new Promise((resolve,reject)=>{
 
-   const script = document.createElement('script');
+      const script = document.createElement('script');
 
-   script.src =
-    'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      script.src =
+        'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
 
-   script.onload = resolve;
+      script.onload = resolve;
+      script.onerror = () => reject(
+        new Error('OCR 엔진을 불러오지 못했어요.')
+      );
 
-   script.onerror = () => reject(
-    new Error('OCR 엔진을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')
-   );
+      document.head.appendChild(script);
 
-   document.head.appendChild(script);
+    });
+  }
 
+  if(typeof window.Tesseract?.createWorker !== 'function'){
+    throw new Error('OCR 엔진을 찾지 못했어요.');
+  }
+
+  // 한국어와 영어 모두 인식
+  ocrWorker = await window.Tesseract.createWorker('kor+eng');
+
+  // 상품명 한 줄 인식에 최적화
+  await ocrWorker.setParameters({
+    tessedit_pageseg_mode: '7',
+    user_defined_dpi: '300',
+    preserve_interword_spaces: '1'
   });
 
- }
-
- if(!window.Tesseract ||
-    typeof window.Tesseract.createWorker !== 'function'){
-
-  throw new Error('OCR 엔진의 createWorker 기능을 찾지 못했어요.');
-
- }
-
- ocrWorker = await window.Tesseract.createWorker('kor+eng');
-
- return ocrWorker;
+  return ocrWorker;
 }
 
 
