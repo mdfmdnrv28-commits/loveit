@@ -1391,6 +1391,14 @@ let cart = JSON.parse(
 let favoritesOnly = false;
 
 
+// 가격 표시: DB에는 원 단위로 저장하고, 화면에는 1만원 단위로 표시
+function formatLoveitPrice(value) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return '0';
+  return String(Number((amount / 10000).toFixed(4)));
+}
+
+
 // HTML 안전 처리
 function escapeHTML(value = '') {
   return String(value).replace(/[&<>"']/g, c => ({
@@ -1609,7 +1617,7 @@ const categoryMatch =
         <div class="name">${escapeHTML(p.name)}</div>
 
       ${p.price !== null && p.price !== ''
-  ? `<div class="price">${Number(p.price).toLocaleString()}원</div>`
+  ? `<div class="price">${formatLoveitPrice(p.price)}</div>`
   : ''}
 
         <div class="status">
@@ -1836,7 +1844,7 @@ function showCart() {
                 font-size:18px;
                 color:#9aa8b2;
                 margin-top:6px;">
-                ${Number(p.price).toLocaleString('ko-KR')}원
+                ${formatLoveitPrice(p.price)}
               </div>
             </div>
 
@@ -1865,7 +1873,7 @@ function showCart() {
 
           <strong style="
             font-size:32px; color:#789bb5;">
-            ${total.toLocaleString('ko-KR')}원
+            ${formatLoveitPrice(total)}
           </strong>
         </div>
 
