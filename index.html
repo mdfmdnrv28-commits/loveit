@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Loveit shop ♡</title>
   
+
 <style>
 
 @font-face {
@@ -30,23 +31,38 @@
 
 * {
   box-sizing:border-box;
+  font-family:'OngleipRyuryu', sans-serif !important;
 }
 
 html {
   scroll-behavior:smooth;
   -webkit-text-size-adjust:100%;
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
 }
 
 body {
   margin:0;
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
   background:var(--cream);
   color:var(--brown);
   font-family:'Noto Sans KR',sans-serif;
+  font-size:24px;
   line-height:1.6;
 }
 
-button,input {
+img {
+  max-width:100%;
+}
+
+button,
+input {
   font:inherit;
+  min-height:44px;
+  font-family:'Nunito', 'Jua', sans-serif;
 }
 
 button {
@@ -74,7 +90,7 @@ header {
 }
 
 .logo {
-  font:32px Jua;
+  font:48px Jua;
   color:var(--deep);
   text-decoration:none;
   letter-spacing:-.5px;
@@ -82,7 +98,7 @@ header {
 }
 
 .logo span {
-  font-size:18px;
+  font-size:27px;
 }
 
 nav {
@@ -95,7 +111,7 @@ nav button {
   border:0;
   background:none;
   color:var(--brown);
-  font-size:14px;
+  font-size:21px;
   padding:8px 2px;
 }
 
@@ -116,13 +132,13 @@ nav button:hover {
   padding:8px 13px;
   color:var(--deep);
   margin-left:0;
+  font-size:24px;
   transition:.2s;
 }
 
 .actions button:hover {
   background:var(--blue);
 }
-
 
 .pill {
   display:inline-block;
@@ -131,7 +147,7 @@ nav button:hover {
   padding:8px 17px;
   border-radius:20px;
   font-family:'Jua', sans-serif;
-  font-size:15px;
+  font-size:22.5px;
   margin-bottom:14px;
   border:1px solid #e5e9e6;
 }
@@ -151,13 +167,13 @@ nav button:hover {
 }
 
 h2 {
-  font:30px Jua;
+  font:45px Jua;
   margin:0;
   color:#718da3;
 }
 
 .sub {
-  font-size:12px;
+  font-size:18px;
   color:#9b9e98;
   margin-top:7px;
 }
@@ -177,6 +193,7 @@ h2 {
   background:#fffefa;
   outline:none;
   color:var(--brown);
+  font-size:19.5px;
 }
 
 .search input:focus {
@@ -190,6 +207,7 @@ h2 {
   color:white;
   border-radius:24px;
   padding:0 20px;
+  font-size:19.5px;
   transition:.2s;
 }
 
@@ -210,7 +228,7 @@ h2 {
   color:#78858b;
   padding:9px 16px;
   border-radius:22px;
-  font-size:13px;
+  font-size:19.5px;
   transition:.2s;
 }
 
@@ -233,6 +251,8 @@ h2 {
   overflow:hidden;
   position:relative;
   transition:transform .2s,box-shadow .2s;
+  min-width:0;
+  overflow-wrap:anywhere;
 }
 
 .product:hover {
@@ -241,44 +261,53 @@ h2 {
 }
 
 .photo {
-  aspect-ratio: 1 / 1;
-  width: 100%;
-  background: #edf2f2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 62px;
-  overflow: hidden;
+  aspect-ratio:1 / 1;
+  width:100%;
+  background:#edf2f2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:62px;
+  overflow:hidden;
 }
 
 .photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  max-width:100%;
 }
 
 .info {
   padding:15px;
+  min-width:0;
 }
 
 .name {
   font-weight:600;
-  font-size:14px;
+  font-size:21px;
   margin-bottom:8px;
   color:#536574;
   line-height:1.5;
+  overflow-wrap:anywhere;
+  word-break:keep-all;
 }
 
 .price {
   font-weight:700;
   color:#789bb5;
-  font-size:15px;
+  font-size:22.5px;
+  overflow-wrap:anywhere;
 }
 
 .status {
-  font-size:11px;
+  font-size:16.5px;
   color:#9a9d98;
   margin-top:8px;
+  line-height:1.6;
+  min-width:0;
+  overflow-wrap:anywhere;
 }
 
 .heart {
@@ -290,12 +319,17 @@ h2 {
   background:rgba(255,255,255,.94);
   width:36px;
   height:36px;
-  font-size:17px;
+  font-size:25.5px;
   box-shadow:0 2px 8px rgba(0,0,0,.05);
 }
 
 .heart.on {
   color:#df829e;
+}
+
+.product [data-cart] {
+  min-height:42px;
+  max-width:100%;
 }
 
 footer {
@@ -304,21 +338,23 @@ footer {
   text-align:center;
   padding:38px 15px;
   color:#788b91;
-  font-size:12px;
+  font-size:18px;
   line-height:2;
+  overflow-wrap:anywhere;
 }
 
 .notice {
-  width: calc(100% - 44px);
-  max-width: 1100px;
-  margin: 35px auto;
-  box-sizing: border-box;
-  background: #fffefa;
-  border: 1px solid #e8e8df;
-  border-radius: 17px;
-  padding: 18px 20px;
-  font-size: 13px;
-  line-height: 2;
+  width:calc(100% - 44px);
+  max-width:1100px;
+  margin:35px auto;
+  box-sizing:border-box;
+  background:#fffefa;
+  border:1px solid #e8e8df;
+  border-radius:17px;
+  padding:18px 20px;
+  font-size:19.5px;
+  line-height:2;
+  overflow-wrap:anywhere;
 }
 
 .empty {
@@ -328,292 +364,132 @@ footer {
   color:#9b9e98;
 }
 
-/* 태블릿 */
-@media(max-width:900px) {
-  .grid {
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:15px;
-  }
-
-  .top {
-    padding:14px 18px;
-  }
-
-  nav {
-    gap:12px;
-  }
-
-  .hero {
-    margin:22px 18px;
-  }
+/* HOT 배지 */
+.hot-badge {
+  position:absolute;
+  top:12px;
+  left:12px;
+  z-index:3;
+  padding:6px 11px;
+  border-radius:20px;
+  background:#e8a6a4;
+  color:white;
+  font-family:'Jua', sans-serif;
+  font-size:19.5px;
+  box-shadow:0 2px 8px rgba(180,120,120,.15);
 }
 
-/* 모바일 */
-@media(max-width:600px) {
-  body {
-    font-size:14px;
-  }
-
-  header {
-    position:sticky;
-    top:0;
-  }
-
-  .top {
-    padding:12px 14px;
-    flex-wrap:wrap;
-    gap:8px;
-  }
-
-  .logo {
-    font-size:26px;
-  }
-
-  .logo span {
-    font-size:15px;
-  }
-
-  nav {
-    order:3;
-    width:100%;
-    justify-content:space-between;
-    gap:5px;
-    border-top:1px solid #f0eee8;
-    padding-top:7px;
-  }
-
-  nav button {
-    font-size:12px;
-    padding:5px 2px;
-  }
-
-  .actions button {
-    font-size:12px;
-    padding:7px 10px;
-  }
-
-.hero {
-    margin:15px 12px 20px;
-    padding:35px 20px 27px;
-    border-radius:21px;
-    gap:5px;
+/* 알림창 */
+.notification-panel {
+  width:calc(100% - 40px);
+  max-width:420px;
+  box-sizing:border-box;
+  margin:15px auto;
+  padding:18px;
+  background:#fffefa;
+  border:1px solid #e8e8df;
+  border-radius:17px;
+  box-shadow:0 5px 20px rgba(0,0,0,.07);
+  position:relative;
+  z-index:10;
 }
 
-  .hero h1 {
-    font-size:30px;
-    line-height:1.35;
-  }
-
-  .hero p {
-    font-size:12px;
-  }
-
-  .hero .rabbit {
-    font-size:62px;
-    padding:0;
-  }
-
-  .pill {
-    font-size:11px;
-    padding:6px 12px;
-    margin-bottom:10px;
-  }
-
-  .main {
-    margin:27px auto;
-    padding:0 13px;
-  }
-
-  .section-title {
-    margin-bottom:15px;
-  }
-
-  h2 {
-    font-size:23px;
-  }
-
-  .sub {
-    font-size:11px;
-  }
-
-  .search {
-    gap:6px;
-    margin-bottom:15px;
-  }
-
-  .search input {
-    padding:12px 14px;
-    font-size:13px;
-  }
-
-  .search button {
-    padding:0 16px;
-    font-size:13px;
-  }
-
-  .categories {
-    gap:7px;
-    margin-bottom:19px;
-    flex-wrap:nowrap;
-    overflow-x:auto;
-    padding-bottom:6px;
-    scrollbar-width:none;
-    -webkit-overflow-scrolling:touch;
-  }
-
-  .categories::-webkit-scrollbar {
-    display:none;
-  }
-
-  .categories button {
-    flex-shrink:0;
-    padding:8px 13px;
-    font-size:12px;
-  }
-
-  .grid {
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:11px;
-  }
-
-  .product {
-    border-radius:15px;
-  }
-
-  .photo {
-    height:auto;
-    aspect-ratio:1/1;
-    font-size:48px;
-  }
-
-  .info {
-    padding:11px;
-  }
-
-  .name {
-    font-size:13px;
-    margin-bottom:6px;
-  }
-
-  .price {
-    font-size:14px;
-  }
-
-  .status {
-    font-size:10px;
-    margin-top:6px;
-  }
-
-  .heart {
-    width:33px;
-    height:33px;
-    right:7px;
-    top:7px;
-    font-size:16px;
-  }
-
-.notice {
-  width: calc(100% - 44px);
-  max-width: 1100px;
-  box-sizing: border-box;
-  padding:14px;
-  margin:25px auto;
-  font-size:12px;
+.notification-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding-bottom:12px;
+  border-bottom:1px solid #eeeae2;
 }
 
-  footer {
-    margin-top:45px;
-    padding:30px 15px;
-    font-size:11px;
-  }
-
-  button,
-  input {
-    touch-action:manipulation;
-  }
+.notification-header button {
+  border:none;
+  background:none;
+  cursor:pointer;
 }
 
-/* 아주 작은 휴대폰 */
-@media(max-width:360px) {
-  .hero .rabbit {
-    display:none;
-  }
+.notification-item {
+  padding:14px 4px;
+  border-bottom:1px solid #eeeae2;
+  font-size:19.5px;
+  line-height:1.7;
+}
 
-  .logo {
-    font-size:23px;
-  }
+.notification-item p {
+  margin:0 0 5px;
+}
 
-  .actions button {
-    padding:6px 8px;
-    font-size:11px;
-  }
+.notification-item small {
+  color:#999;
+  font-size:16.5px;
+}
 
-  .grid {
-    gap:8px;
-  }
-
-  .info {
-    padding:9px;
-  }
+.notification-item button {
+  display:block;
+  margin-top:8px;
+  padding:5px 10px;
+  border:1px solid #e8e8df;
+  border-radius:10px;
+  background:white;
+  cursor:pointer;
+  font-size:16.5px;
 }
 
 /* =================================
-   Loveit shop - Responsive refinement
+   Loveit 배너 - PC / 태블릿 / 모바일 통합
    ================================= */
 
-/* 모든 화면에서 가로 넘침 방지 */
-html,
-body {
-  width:100%;
-  max-width:100%;
-  overflow-x:hidden;
-}
-
-img {
-  max-width:100%;
-}
-
-button,
-input {
-  min-height:44px;
-}
-
-.main,
-.top,
 .hero {
-  width:100%;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+
+  width:calc(100% - 44px);
+  max-width:1100px;
+  box-sizing:border-box;
+
+  margin:8px auto 6px;
+  padding:5px 18px;
+
+  background:linear-gradient(120deg, #e5eff5, #f5f1e8);
+  border:1px solid #e5e9e6;
+  border-radius:18px;
+  overflow:hidden;
 }
 
-/* 상품 내용이 길어져도 카드 밖으로 넘치지 않도록 */
-.product,
-.info,
-.name,
-.status {
+.hero > div:first-child {
   min-width:0;
-  overflow-wrap:anywhere;
 }
 
-.product img {
-  display:block;
-  max-width:100%;
+.hero h1 {
+  font-size:75px;
+  line-height:1.35;
 }
 
-.name {
-  word-break:keep-all;
+.hero p {
+  font-size:21px;
 }
 
-.status {
-  line-height:1.6;
+.hero .pill {
+  display:inline-block;
+  font-size:20px;
+  padding:6px 12px;
+  white-space:nowrap;
 }
 
-/* 상품 버튼 터치 편의성 */
-.product [data-cart] {
-  min-height:42px;
-  max-width:100%;
+.hero .rabbit {
+  font-size:38px;
+  padding:0;
+  flex-shrink:0;
 }
 
-/* iPad 및 태블릿 가로 */
-@media (min-width:761px) and (max-width:1100px) {
+/* =================================
+   태블릿
+   ================================= */
+
+@media (min-width:601px) and (max-width:1100px) {
   .top {
     padding-left:22px;
     padding-right:22px;
@@ -630,13 +506,20 @@ input {
   }
 
   .hero {
-    margin-left:18px;
-    margin-right:18px;
-    width:calc(100% - 36px);
+    padding:4px 14px;
+    margin:7px auto 5px;
+  }
+
+  .hero .pill {
+    font-size:19px;
+  }
+
+  .hero .rabbit {
+    font-size:36px;
   }
 }
 
-/* iPad 세로 및 작은 태블릿 */
+/* 태블릿 세로 */
 @media (min-width:601px) and (max-width:760px) {
   .top {
     flex-wrap:wrap;
@@ -656,21 +539,6 @@ input {
     margin-left:auto;
   }
 
-  .hero {
-    margin:18px 14px;
-    width:calc(100% - 28px);
-    padding:30px 22px;
-  }
-
-  .hero h1 {
-    font-size:50px;
-  }
-
-  .hero .rabbit {
-    font-size:72px;
-    padding:0 10px;
-  }
-
   .main {
     padding:0 18px;
   }
@@ -684,10 +552,26 @@ input {
     height:auto;
     aspect-ratio:1 / 1;
   }
+
+  .hero {
+    margin:7px auto 5px;
+  }
 }
 
-/* 모바일 */
+/* =================================
+   모바일
+   ================================= */
+
 @media (max-width:600px) {
+  body {
+    font-size:21px;
+  }
+
+  header {
+    position:sticky;
+    top:0;
+  }
+
   .top {
     display:grid;
     grid-template-columns:minmax(0,1fr) auto;
@@ -696,7 +580,12 @@ input {
   }
 
   .logo {
+    font-size:39px;
     min-width:0;
+  }
+
+  .logo span {
+    font-size:22.5px;
   }
 
   .actions {
@@ -706,6 +595,8 @@ input {
   }
 
   .actions button {
+    font-size:18px;
+    padding:7px 10px;
     min-height:42px;
     white-space:nowrap;
   }
@@ -723,374 +614,25 @@ input {
 
   nav button {
     flex:1;
+    font-size:18px;
     min-height:42px;
     white-space:nowrap;
-  }
-
-  .hero {
-    width:calc(100% - 24px);
-    margin:14px 12px 20px;
-    min-height:180px;
-  }
-
-  .hero > div:first-child {
-    min-width:0;
-    flex:1;
-  }
-
-  .hero .rabbit {
-    flex-shrink:0;
-  }
-
-  .search {
-    width:100%;
-    min-width:0;
-  }
-
-  .search input {
-    width:0;
-    min-width:0;
-  }
-
-  .search button {
-    flex-shrink:0;
-    min-height:44px;
-  }
-
-  .categories {
-    width:100%;
-    max-width:100%;
-    overflow-x:auto;
-    overflow-y:hidden;
-    flex-wrap:nowrap;
-    touch-action:pan-x;
-    overscroll-behavior-x:contain;
-    scroll-snap-type:x proximity;
-  }
-
-  .categories button {
-    flex:0 0 auto;
-    scroll-snap-align:start;
-    min-height:42px;
-  }
-
-  .grid {
-    width:100%;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-  }
-
-  .product {
-    width:100%;
-    min-width:0;
-  }
-
-  .photo {
-    width:100%;
-    aspect-ratio:1 / 1;
-    height:auto;
-  }
-
-  .info {
-    min-width:0;
-  }
-
-  .price {
-    overflow-wrap:anywhere;
-  }
-
-  .notice {
-    overflow-wrap:anywhere;
-  }
-
-  footer {
-    overflow-wrap:anywhere;
-  }
-}
-
-/* 작은 모바일 */
-@media (max-width:360px) {
-  .top {
-    padding-left:10px;
-    padding-right:10px;
-  }
-
-  .actions button {
-    padding:6px 8px;
-    font-size:11px;
-  }
-
-  .hero {
-    padding:23px 15px;
-  }
-
-  .hero h1 {
-    font-size:27px;
-  }
-
-  .hero .rabbit {
-    font-size:48px;
-  }
-
-  .main {
-    padding-left:11px;
-    padding-right:11px;
-  }
-
-  .grid {
-    gap:8px;
-  }
-
-  .name {
-    font-size:12px;
-  }
-
-  .info {
-    padding:9px;
-  }
-}
-
-/* 키보드로 이용할 때도 선택 위치가 보이도록 */
-button:focus-visible,
-input:focus-visible {
-  outline:3px solid #91b5cf;
-  outline-offset:2px;
-}
-
-/* 움직임 최소화 설정을 사용하는 방문자 배려 */
-@media (prefers-reduced-motion:reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior:auto !important;
-    animation-duration:.01ms !important;
-    transition-duration:.01ms !important;
-  }
-}
-/* Loveit 둥글둥글 폰트 */
-.logo,
-.hero h1,
-.section-title,
-.name,
-.notice strong {
-  font-family: 'Jua', sans-serif;
-}
-
-button,
-input {
-  font-family: 'Nunito', 'Jua', sans-serif;
-}
-/* HOT 배지 */
-.product {
-  position: relative;
-}
-
-.hot-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 3;
-  padding: 6px 11px;
-  border-radius: 20px;
-  background: #e8a6a4;
-  color: white;
-  font-family: 'Jua', sans-serif;
-  font-size: 13px;
-  box-shadow: 0 2px 8px rgba(180, 120, 120, 0.15);
-}
-.notification-panel {
-  width: calc(100% - 40px);
-  max-width: 420px;
-  box-sizing: border-box;
-  margin: 15px auto;
-  padding: 18px;
-  background: #fffefa;
-  border: 1px solid #e8e8df;
-  border-radius: 17px;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.07);
-  position: relative;
-  z-index: 10;
-}
-
-.notification-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #eeeae2;
-}
-
-.notification-header button {
-  border: none;
-  background: none;
-  cursor: pointer;
-}
-
-.notification-item {
-  padding: 14px 4px;
-  border-bottom: 1px solid #eeeae2;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.notification-item p {
-  margin: 0 0 5px;
-}
-
-.notification-item small {
-  color: #999;
-  font-size: 11px;
-}
-
-.notification-item button {
-  display: block;
-  margin-top: 8px;
-  padding: 5px 10px;
-  border: 1px solid #e8e8df;
-  border-radius: 10px;
-  background: white;
-  cursor: pointer;
-  font-size: 11px;
-}
-
-/* Loveit 전체 글씨체 */
-* {
-  font-family: 'OngleipRyuryu', sans-serif !important;
-}
-
-/* =================================
-   Loveit 전체 글씨 크기 1.5배
-   ================================= */
-
-/* PC 및 기본 화면 */
-body {
-  font-size:24px;
-}
-
-.logo {
-  font-size:48px;
-}
-
-.logo span {
-  font-size:27px;
-}
-
-nav button {
-  font-size:21px;
-}
-
-.actions button {
-  font-size:24px;
-}
-
-.hero h1 {
-  font-size:75px;
-}
-
-.hero p {
-  font-size:21px;
-}
-
-.hero .rabbit {
-  font-size:123px;
-}
-
-.pill {
-  font-size:22.5px;
-}
-
-h2 {
-  font-size:45px;
-}
-
-.sub {
-  font-size:18px;
-}
-
-.search input,
-.search button {
-  font-size:19.5px;
-}
-
-.categories button {
-  font-size:19.5px;
-}
-
-.name {
-  font-size:21px;
-}
-
-.price {
-  font-size:22.5px;
-}
-
-.status {
-  font-size:16.5px;
-}
-
-.heart {
-  font-size:25.5px;
-}
-
-.notice {
-  font-size:19.5px;
-}
-
-footer {
-  font-size:18px;
-}
-
-.hot-badge {
-  font-size:19.5px;
-}
-
-.notification-item {
-  font-size:19.5px;
-}
-
-.notification-item small {
-  font-size:16.5px;
-}
-
-.notification-item button {
-  font-size:16.5px;
-}
-
-/* 모바일 */
-@media (max-width:600px) {
-  body {
-    font-size:21px;
-  }
-
-  .logo {
-    font-size:39px;
-  }
-
-  .logo span {
-    font-size:22.5px;
-  }
-
-  nav button {
-    font-size:18px;
-  }
-
-  .actions button {
-    font-size:18px;
-  }
-
-  .hero h1 {
-    font-size:45px;
-  }
-
-  .hero p {
-    font-size:18px;
-  }
-
-  .hero .rabbit {
-    font-size:93px;
+    padding:5px 2px;
   }
 
   .pill {
     font-size:16.5px;
+    padding:6px 12px;
+    margin-bottom:10px;
+  }
+
+  .main {
+    margin:27px auto;
+    padding:0 13px;
+  }
+
+  .section-title {
+    margin-bottom:15px;
   }
 
   h2 {
@@ -1101,17 +643,82 @@ footer {
     font-size:16.5px;
   }
 
-  .search input,
-  .search button {
+  .search {
+    width:100%;
+    min-width:0;
+    gap:6px;
+    margin-bottom:15px;
+  }
+
+  .search input {
+    width:0;
+    min-width:0;
+    padding:12px 14px;
     font-size:19.5px;
   }
 
+  .search button {
+    flex-shrink:0;
+    padding:0 16px;
+    font-size:19.5px;
+    min-height:44px;
+  }
+
+  .categories {
+    width:100%;
+    max-width:100%;
+    gap:7px;
+    margin-bottom:19px;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding-bottom:6px;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-x;
+    overscroll-behavior-x:contain;
+    scroll-snap-type:x proximity;
+  }
+
+  .categories::-webkit-scrollbar {
+    display:none;
+  }
+
   .categories button {
+    flex:0 0 auto;
+    scroll-snap-align:start;
+    padding:8px 13px;
     font-size:18px;
+    min-height:42px;
+  }
+
+  .grid {
+    width:100%;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:11px;
+  }
+
+  .product {
+    width:100%;
+    min-width:0;
+    border-radius:15px;
+  }
+
+  .photo {
+    width:100%;
+    height:auto;
+    aspect-ratio:1 / 1;
+    font-size:48px;
+  }
+
+  .info {
+    padding:11px;
+    min-width:0;
   }
 
   .name {
     font-size:19.5px;
+    margin-bottom:6px;
   }
 
   .price {
@@ -1120,17 +727,29 @@ footer {
 
   .status {
     font-size:15px;
+    margin-top:6px;
   }
 
   .heart {
+    width:33px;
+    height:33px;
+    right:7px;
+    top:7px;
     font-size:24px;
   }
 
   .notice {
+    width:calc(100% - 44px);
+    max-width:1100px;
+    box-sizing:border-box;
+    padding:14px;
+    margin:25px auto;
     font-size:18px;
   }
 
   footer {
+    margin-top:45px;
+    padding:30px 15px;
     font-size:16.5px;
   }
 
@@ -1146,12 +765,56 @@ footer {
   .notification-item button {
     font-size:16.5px;
   }
+
+  button,
+  input {
+    touch-action:manipulation;
+  }
+
+  /* 모바일 배너 */
+  .hero {
+    width:calc(100% - 30px);
+    margin:5px auto 4px;
+    padding:12px 8px 0;
+    gap:5px;
+    border-radius:15px;
+  }
+
+  .hero h1 {
+    font-size:45px;
+  }
+
+  .hero p {
+    font-size:18px;
+  }
+
+  .hero .pill {
+    font-size:17px;
+    padding:5px 8px;
+  }
+
+  .hero .rabbit {
+    font-size:32px;
+  }
 }
 
-/* 아주 작은 휴대폰 */
+/* =================================
+   아주 작은 휴대폰
+   ================================= */
+
 @media (max-width:360px) {
+  .top {
+    padding-left:10px;
+    padding-right:10px;
+  }
+
   .logo {
     font-size:34.5px;
+  }
+
+  .actions button {
+    padding:6px 8px;
+    font-size:11px;
   }
 
   .hero h1 {
@@ -1159,87 +822,47 @@ footer {
   }
 
   .hero .rabbit {
-    font-size:72px;
+    display:none;
+  }
+
+  .main {
+    padding-left:11px;
+    padding-right:11px;
+  }
+
+  .grid {
+    gap:8px;
   }
 
   .name {
     font-size:18px;
   }
-}
 
-
-
-/* Loveit 배너 공통 */
-.hero {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-
-  width: calc(100% - 44px);
-  max-width: 1100px;
-  box-sizing: border-box;
-
-  margin: 8px auto 6px;
-  padding: 5px 18px;
-
-  background: linear-gradient(120deg, #e5eff5, #f5f1e8);
-  border: 1px solid #e5e9e6;
-  border-radius: 18px;
-  overflow: hidden;
-}
-
-.hero .pill {
-  display: inline-block;
-  font-size: 20px;
-  padding: 6px 12px;
-  white-space: nowrap;
-}
-
-.hero .rabbit {
-  font-size: 38px;
-  padding: 0;
-  flex-shrink: 0;
-}
-
-/* 태블릿 */
-@media (min-width:601px) and (max-width:1024px) {
-  .hero {
-    padding: 4px 14px;
-    margin: 7px auto 5px;
-  }
-
-  .hero .pill {
-    font-size: 19px;
-  }
-
-  .hero .rabbit {
-    font-size: 36px;
+  .info {
+    padding:9px;
   }
 }
 
-/* 모바일 - 배경 높이만 더 줄이기 */
-@media (max-width:600px) {
-  .hero {
-    width: calc(100% - 30px);
-    padding: 0px 8px;
-    margin: 5px auto 4px;
-    gap: 5px;
-    border-radius: 15px;
-  }
+/* 키보드 포커스 표시 */
+button:focus-visible,
+input:focus-visible {
+  outline:3px solid #91b5cf;
+  outline-offset:2px;
+}
 
-  .hero .pill {
-    font-size: 17px;
-    padding: 5px 8px;
-  }
-
-  .hero .rabbit {
-    font-size: 32px;
+/* 움직임 최소화 설정 */
+@media (prefers-reduced-motion:reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior:auto !important;
+    animation-duration:.01ms !important;
+    transition-duration:.01ms !important;
   }
 }
 
 </style>
+
 
 </head>
 <body>
