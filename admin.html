@@ -43,11 +43,17 @@ textarea{resize:vertical;min-height:75px}
 #preview{max-width:130px;max-height:130px;display:none;margin-top:12px;border-radius:12px}
 #empty{text-align:center;padding:35px;color:#b5a39a}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.list-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 18px}
+.category-heading{font:18px Jua;color:#a97585;background:#fff8f5;border-radius:11px;padding:10px 13px;margin:18px 0 2px}
+.category-heading:first-child{margin-top:0}
+.interest{font-size:12px;color:#8b7b73;margin-top:6px;display:flex;gap:12px;flex-wrap:wrap}
+.interest b{color:#b97889}
 @media(max-width:550px){
  .row{grid-template-columns:1fr}
  .panel{padding:17px}
  .product{align-items:flex-start;flex-wrap:wrap}
  .pactions{width:100%;margin-left:78px}
+ .list-tools{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -128,6 +134,20 @@ textarea{resize:vertical;min-height:75px}
    <h2>♡ 상품 관리</h2>
    <button class="btn secondary" id="refreshBtn">새로고침 ↻</button>
   </div>
+  <div class="list-tools">
+   <div>
+    <label for="categoryFilter">카테고리별 보기</label>
+    <select id="categoryFilter"><option value="__all__">전체 카테고리</option></select>
+   </div>
+   <div>
+    <label for="sortProducts">상품 정렬</label>
+    <select id="sortProducts">
+     <option value="popular">인기순 (찜 + 장바구니)</option>
+     <option value="name">상품명 ㄱㄴㄷ순</option>
+    </select>
+   </div>
+  </div>
+  <div id="interestMessage" class="meta" style="margin-bottom:12px"></div>
   <div id="productList">상품을 불러오는 중이에요...</div>
  </section>
 
@@ -146,6 +166,8 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
 let currentSession = null;
+let productsCache = [];
+let interestCounts = {};
 function syncPriceRequirement() {
   const isUnsold = $('status').value === '미판매';
 
@@ -208,9 +230,13 @@ async function loadCategories() {
   }
 
   const select = document.getElementById('category');
+  const filter = document.getElementById('categoryFilter');
 
   select.innerHTML = data
-    .map(item => `<option value="${item.name}">${item.name}</option>`)
+    .map(item => `<option value="${escapeHTML(item.name)}">${escapeHTML(item.name)}</option>`)
+    .join('');
+  filter.innerHTML = '<option value="__all__">전체 카테고리</option>' + data
+    .map(item => `<option value="${escapeHTML(item.name)}">${escapeHTML(item.name)}</option>`)
     .join('');
 }
 $('loginForm').addEventListener('submit',async e=>{
@@ -232,6 +258,7 @@ $('loginForm').addEventListener('submit',async e=>{
  currentSession=data.session;
  $('login').style.display='none';
  $('app').style.display='block';
+ await loadCategories();
  await loadProducts();
 });
 
@@ -242,6 +269,83 @@ $('logoutBtn').addEventListener('click',async()=>{
  $('login').style.display='block';
 });
 
+async function loadInterestCounts(){
+  $('interestMessage').textContent='찜·장바구니 수를 불러오는 중이에요...';
+  const { data, error } = await supabase.rpc('admin_product_interest_counts');
+  if (error) {
+    console.error('관심 수 조회 실패:', error);
+    interestCounts = {};
+    $('interestMessage').textContent='찜·장바구니 수를 표시하려면 아래 SQL 설정을 한 번 실행해야 해요.';
+    return false;
+  }
+  interestCounts = {};
+  (data || []).forEach(row => {
+    interestCounts[String(row.product_id)] = {
+      favorites: Number(row.favorite_count || 0),
+      cart: Number(row.cart_count || 0)
+    };
+  });
+  $('interestMessage').textContent='상품별 찜·장바구니는 중복 방문자를 제외한 사람 수예요.';
+  return true;
+}
+
+function sortProductRows(rows){
+  const sort = $('sortProducts').value;
+  return [...rows].sort((a,b)=>{
+    if(sort === 'name') return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+    const ac = interestCounts[String(a.id)] || {favorites:0,cart:0};
+    const bc = interestCounts[String(b.id)] || {favorites:0,cart:0};
+    const totalA = ac.favorites + ac.cart;
+    const totalB = bc.favorites + bc.cart;
+    return totalB - totalA || String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+  });
+}
+
+function productMarkup(p){
+  const counts = interestCounts[String(p.id)] || {favorites:0,cart:0};
+  return `
+  <div class="product">
+   ${p.image_url
+    ? `<img class="thumb" src="${escapeHTML(p.image_url)}" alt="">`
+    : '<div class="thumb" style="display:grid;place-items:center">🐰</div>'}
+   <div class="pinfo">
+    <div class="pname">${escapeHTML(p.name)}</div>
+    <div class="meta">${formatLoveitPrice(p.price)} · ${escapeHTML(p.status)}</div>
+    <div class="interest"><span>♡ 찜 <b>${counts.favorites}명</b></span><span>🛍 장바구니 <b>${counts.cart}명</b></span><span>합계 <b>${counts.favorites + counts.cart}</b></span></div>
+   </div>
+   <div class="pactions">
+    <button class="btn secondary" data-edit="${escapeHTML(p.id)}">수정</button>
+    <button class="btn danger" data-delete="${escapeHTML(p.id)}">삭제</button>
+   </div>
+  </div>`;
+}
+
+function renderProducts(){
+  const selectedCategory = $('categoryFilter').value;
+  const filtered = productsCache.filter(p => selectedCategory === '__all__' || String(p.category || '') === selectedCategory);
+  if(!filtered.length){
+    $('productList').innerHTML='<div id="empty">해당 카테고리에 등록된 상품이 없어요 ♡</div>';
+    return;
+  }
+
+  if(selectedCategory !== '__all__'){
+    $('productList').innerHTML = sortProductRows(filtered).map(productMarkup).join('');
+  }else{
+    const categories = [...new Set(filtered.map(p => String(p.category || '기타')))];
+    $('productList').innerHTML = categories.map(category => {
+      const rows = sortProductRows(filtered.filter(p => String(p.category || '기타') === category));
+      return `<section><div class="category-heading">♡ ${escapeHTML(category)} <span style="font:12px 'Noto Sans KR',sans-serif;color:#a18e85">${rows.length}개</span></div>${rows.map(productMarkup).join('')}</section>`;
+    }).join('');
+  }
+
+  $('productList').querySelectorAll('[data-edit]').forEach(btn=>{
+    btn.addEventListener('click',()=>editProduct(btn.dataset.edit,productsCache));
+  });
+  $('productList').querySelectorAll('[data-delete]').forEach(btn=>{
+    btn.addEventListener('click',()=>deleteProduct(btn.dataset.delete));
+  });
+}
+
 async function loadProducts(){
  $('productList').textContent='상품을 불러오는 중...';
  const {data,error}=await supabase.from('products')
@@ -251,33 +355,13 @@ async function loadProducts(){
   $('productList').textContent='불러오기 실패: '+error.message;
   return;
  }
- if(!data.length){
+ productsCache = data || [];
+ await loadInterestCounts();
+ if(!productsCache.length){
   $('productList').innerHTML='<div id="empty">아직 등록된 상품이 없어요 ♡</div>';
   return;
  }
-
- $('productList').innerHTML=data.map(p=>`
-  <div class="product">
-   ${p.image_url
-    ? `<img class="thumb" src="${escapeHTML(p.image_url)}" alt="">`
-    : '<div class="thumb" style="display:grid;place-items:center">🐰</div>'}
-   <div class="pinfo">
-    <div class="pname">${escapeHTML(p.name)}</div>
-    <div class="meta">${formatLoveitPrice(p.price)} · ${escapeHTML(p.category)} · ${escapeHTML(p.status)}</div>
-   </div>
-   <div class="pactions">
-    <button class="btn secondary" data-edit="${escapeHTML(p.id)}">수정</button>
-    <button class="btn danger" data-delete="${escapeHTML(p.id)}">삭제</button>
-   </div>
-  </div>
- `).join('');
-
- $('productList').querySelectorAll('[data-edit]').forEach(btn=>{
-  btn.addEventListener('click',()=>editProduct(btn.dataset.edit,data));
- });
- $('productList').querySelectorAll('[data-delete]').forEach(btn=>{
-  btn.addEventListener('click',()=>deleteProduct(btn.dataset.delete));
- });
+ renderProducts();
 }
 
 function resetForm(){
@@ -403,6 +487,8 @@ async function deleteProduct(id){
 
 $('cancelBtn').addEventListener('click',resetForm);
 $('refreshBtn').addEventListener('click',loadProducts);
+$('categoryFilter').addEventListener('change',renderProducts);
+$('sortProducts').addEventListener('change',renderProducts);
 
 try{
  await checkAdmin();
