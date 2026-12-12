@@ -1258,27 +1258,41 @@ async function recognizeItemName(file){
     preserve_interword_spaces: '1'
    });
 
+ 
+async function recognizeItemName(file){
+
+ const worker = await getOCRWorker();
+
+ const image = new Image();
+ const imageURL = URL.createObjectURL(file);
+
+ try{
+
+  await new Promise((resolve,reject)=>{
+   image.onload = resolve;
+   image.onerror = reject;
+   image.src = imageURL;
+  });
+
+  const results = [];
+
+  for(let mode=0; mode<4; mode++){
+
+   const canvas = makeOCRCanvas(image,mode);
+
+   // 별도 옵션 없이 기본 OCR 실행
    const {data} = await worker.recognize(canvas);
 
    const lines = (data.lines || [])
     .filter(line =>
      line.text &&
      line.text.trim() &&
-     Number(line.confidence) >= 25
+     Number(line.confidence) >= 15
     )
-    .sort((a,b)=>{
-
-     const yDifference = a.bbox.y0 - b.bbox.y0;
-
-     if(Math.abs(yDifference) < 12){
-      return a.bbox.x0 - b.bbox.x0;
-     }
-
-     return yDifference;
-    });
+    .sort((a,b)=>a.bbox.y0-b.bbox.y0);
 
    const text = lines
-    .map(line => line.text.trim())
+    .map(line=>line.text.trim())
     .filter(Boolean)
     .join(' ')
     .replace(/[|]/g,'')
@@ -1286,26 +1300,25 @@ async function recognizeItemName(file){
     .trim()
     .slice(0,100);
 
-   if(!text) continue;
+   if(text){
 
-   const confidence = lines.length
-    ? lines.reduce(
-       (sum,line)=>sum + Number(line.confidence || 0),
-       0
-      ) / lines.length
-    : Number(data.confidence || 0);
+    const confidence = lines.length
+     ? lines.reduce(
+        (sum,line)=>sum+Number(line.confidence || 0),
+        0
+       ) / lines.length
+     : Number(data.confidence || 0);
 
-   results.push({
-    text,
-    confidence
-   });
+    results.push({text,confidence});
+
+   }
   }
 
-  if(!results.length) return '';
+  if(!results.length)return '';
 
   results.sort((a,b)=>b.confidence-a.confidence);
 
-  console.log('상품명 인식 결과:', results);
+  console.log('OCR 결과:',results);
 
   return results[0].text;
 
@@ -1315,6 +1328,7 @@ async function recognizeItemName(file){
 
  }
 }
+
 
 
 // 일괄 등록 사진 목록 표시
