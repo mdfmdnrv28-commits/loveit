@@ -969,21 +969,49 @@ $('sortProducts').addEventListener('change',renderProducts);
 let bulkItems = [];
 let ocrWorker = null;
 
+
 // OCR 엔진 준비
-
 async function getOCRWorker(){
- if(ocrWorker)return ocrWorker;
 
- $('bulkProgress').textContent = '글자 인식 기능을 준비하고 있어요...';
+ if(ocrWorker) return ocrWorker;
 
- const Tesseract = await import(
-  'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js'
- );
+ $('bulkProgress').textContent =
+  '글자 인식 기능을 준비하고 있어요...';
 
- ocrWorker = await Tesseract.createWorker('kor+eng');
+ // 일반 CDN 스크립트 방식으로 불러오기
+ if(!window.Tesseract){
+
+  await new Promise((resolve,reject)=>{
+
+   const script = document.createElement('script');
+
+   script.src =
+    'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+
+   script.onload = resolve;
+
+   script.onerror = () => reject(
+    new Error('OCR 엔진을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')
+   );
+
+   document.head.appendChild(script);
+
+  });
+
+ }
+
+ if(!window.Tesseract ||
+    typeof window.Tesseract.createWorker !== 'function'){
+
+  throw new Error('OCR 엔진의 createWorker 기능을 찾지 못했어요.');
+
+ }
+
+ ocrWorker = await window.Tesseract.createWorker('kor+eng');
 
  return ocrWorker;
 }
+
 
 // 사진 상단 상품명 영역 자르기 및 보정
 
