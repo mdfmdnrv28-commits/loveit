@@ -87,8 +87,8 @@ textarea{resize:vertical;min-height:75px}
 
    <div class="row">
     <div>
-    <label>판매 가격 (원)</label>
-<input id="price" type="number" min="0" step="1" placeholder="판매중 상품은 가격을 입력해 주세요">
+    <label>판매 가격 (예: 0.8)</label>
+<input id="price" type="number" min="0" step="0.0001" placeholder="예: 0.8">
     </div>
     <div>
      <label>카테고리</label>
@@ -160,6 +160,13 @@ $('status').addEventListener('change', syncPriceRequirement);
 
 syncPriceRequirement();
  
+// 가격 표시: DB에는 원 단위로 저장하고, 화면에는 1만원 단위로 표시
+function formatLoveitPrice(value) {
+ const amount=Number(value);
+ if(!Number.isFinite(amount)) return '0';
+ return String(Number((amount/10000).toFixed(4)));
+}
+
 function message(text, error=false) {
  $('message').textContent = text;
  $('message').style.color = error ? '#c16d6d' : '#a97885';
@@ -256,7 +263,7 @@ async function loadProducts(){
     : '<div class="thumb" style="display:grid;place-items:center">🐰</div>'}
    <div class="pinfo">
     <div class="pname">${escapeHTML(p.name)}</div>
-    <div class="meta">${Number(p.price).toLocaleString()}원 · ${escapeHTML(p.category)} · ${escapeHTML(p.status)}</div>
+    <div class="meta">${formatLoveitPrice(p.price)} · ${escapeHTML(p.category)} · ${escapeHTML(p.status)}</div>
    </div>
    <div class="pactions">
     <button class="btn secondary" data-edit="${escapeHTML(p.id)}">수정</button>
@@ -289,7 +296,7 @@ function editProduct(id,data){
  $('productId').value=p.id;
  $('name').value=p.name;
  $('description').value=p.description||'';
- $('price').value=p.price;
+ $('price').value=p.price == null ? '' : formatLoveitPrice(p.price);
  $('category').value=p.category||'기타';
  $('status').value=p.status||'판매중';
  syncPriceRequirement();
@@ -358,7 +365,7 @@ $('productForm').addEventListener('submit',async e=>{
    description:$('description').value.trim(),
    price: $('price').value.trim() === ''
   ? null
-  : Number($('price').value),
+  : Math.round(Number($('price').value) * 10000),
    category:$('category').value,
    status:$('status').value,
    is_featured:$('featured').checked
