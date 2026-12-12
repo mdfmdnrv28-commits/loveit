@@ -430,13 +430,13 @@ textarea{
   <h2>♡ 사진 여러 장 일괄 등록</h2>
 
   <p class="sub">
-   여러 장의 사진을 선택하면 아이템 이름을 자동으로 인식해요.
+   여러 장의 사진을 선택하면 사진 속 상품명을 자동으로 인식해요.
+   두 줄 이상의 상품명도 함께 인식하도록 개선했어요.
   </p>
 
   <div class="bulk-drop">
    <div style="font-size:32px">📷</div>
    <p>상품 사진을 여러 장 선택해 주세요 ♡</p>
-
    <input id="bulkImages" type="file" accept="image/*" multiple>
   </div>
 
@@ -514,6 +514,7 @@ let productsCache = [];
 let interestCounts = {};
 
 function syncPriceRequirement(){
+
  const isUnsold = $('status').value === '미판매';
 
  $('price').required = !isUnsold;
@@ -528,6 +529,7 @@ $('status').addEventListener('change',syncPriceRequirement);
 syncPriceRequirement();
 
 function formatLoveitPrice(value){
+
  const amount = Number(value);
 
  if(!Number.isFinite(amount)) return '0';
@@ -536,6 +538,7 @@ function formatLoveitPrice(value){
 }
 
 function message(text,error=false){
+
  $('message').textContent = text;
 
  $('message').style.color =
@@ -543,6 +546,7 @@ function message(text,error=false){
 }
 
 function escapeHTML(value=''){
+
  return String(value).replace(/[&<>"']/g,c=>({
   '&':'&amp;',
   '<':'&lt;',
@@ -597,6 +601,7 @@ async function checkAdmin(){
  if(!session) return false;
 
  if(session.user.id !== ADMIN_UID){
+
   await supabase.auth.signOut();
 
   $('loginMessage').textContent =
@@ -625,17 +630,23 @@ $('loginForm').addEventListener('submit',async e=>{
  $('loginMessage').textContent = '로그인 중...';
 
  const {data,error} = await supabase.auth.signInWithPassword({
+
   email:$('email').value.trim(),
+
   password:$('password').value
+
  });
 
  if(error){
+
   $('loginMessage').textContent =
    '로그인 실패: '+error.message;
+
   return;
  }
 
  if(data.user.id !== ADMIN_UID){
+
   await supabase.auth.signOut();
 
   $('loginMessage').textContent =
@@ -693,8 +704,11 @@ async function loadInterestCounts(){
  (data || []).forEach(row=>{
 
   interestCounts[String(row.product_id)] = {
+
    favorites:Number(row.favorite_count || 0),
+
    cart:Number(row.cart_count || 0)
+
   };
 
  });
@@ -714,10 +728,12 @@ function sortProductRows(rows){
  return [...rows].sort((a,b)=>{
 
   if(sort === 'name'){
+
    return String(a.name || '').localeCompare(
     String(b.name || ''),
     'ko'
    );
+
   }
 
   const ac = interestCounts[String(a.id)] ||
@@ -827,16 +843,21 @@ function renderProducts(){
  }
 
  $('productList').querySelectorAll('[data-edit]').forEach(btn=>{
+
   btn.addEventListener('click',()=>{
    editProduct(btn.dataset.edit,productsCache);
   });
+
  });
 
  $('productList').querySelectorAll('[data-delete]').forEach(btn=>{
+
   btn.addEventListener('click',()=>{
    deleteProduct(btn.dataset.delete);
   });
+
  });
+
 }
 
 // 상품 불러오기
@@ -852,8 +873,10 @@ async function loadProducts(){
   .order('created_at',{ascending:false});
 
  if(error){
+
   $('productList').textContent =
    '불러오기 실패: '+error.message;
+
   return;
  }
 
@@ -922,10 +945,14 @@ function editProduct(id,data){
  $('saveBtn').textContent = '수정 내용 저장하기';
 
  if(p.image_url){
+
   $('preview').src = p.image_url;
   $('preview').style.display = 'block';
+
  }else{
+
   $('preview').style.display = 'none';
+
  }
 
  $('productForm').scrollIntoView({behavior:'smooth'});
@@ -1004,7 +1031,7 @@ $('productForm').addEventListener('submit',async e=>{
 
    if(uploadError)throw uploadError;
 
-   const {data:urlData} = supabase.storage
+   const {data:urlData} = await supabase.storage
     .from('product-images')
     .getPublicUrl(path);
 
@@ -1126,7 +1153,112 @@ async function getOCRWorker(){
  return ocrWorker;
 }
 
-// 사진 가운데 상단의 글자 인식
+// 사진 가운데 상단 영역을 잘라내고 보정
+
+function makeOCRCanvas(image,mode=0){
+
+ const canvas = document.createElement('canvas');
+
+ // 가운데 상단 영역
+ const cropWidth = image.width * 0.82;
+ const cropHeight = image.height * 0.48;
+
+ const cropX = (image.width-cropWidth)/2;
+ const cropY = image.height*0.04;
+
+ // 3배 확대
+ const scale = 3;
+
+ canvas.width = Math.round(cropWidth*scale);
+ canvas.height = Math.round(cropHeight*scale);
+
+ const context = canvas.getContext('2d',{
+  willReadFrequently:true
+ });
+
+ context.drawImage(
+  image,
+  cropX,
+  cropY,
+  cropWidth,
+  cropHeight,
+  0,
+  0,
+  canvas.width,
+  canvas.height
+ );
+
+ const imageData = context.getImageData(
+  0,
+  0,
+  canvas.width,
+  canvas.height
+ );
+
+ const pixels = imageData.data;
+
+ for(let i=0;i<pixels.length;i+=4){
+
+  const r = pixels[i];
+  const g = pixels[i+1];
+  const b = pixels[i+2];
+
+  let gray =
+   0.299*r+
+   0.587*g+
+   0.114*b;
+
+  if(mode===1){
+
+   // 대비 강화
+   gray = (gray-128)*1.7+128;
+
+  }else if(mode===2){
+
+   // 흑백 처리
+   gray = gray>165 ? 255:0;
+
+  }else if(mode===3){
+
+   // 부드러운 대비 강화
+   gray = (gray-128)*1.3+128;
+
+  }
+
+  gray = Math.max(0,Math.min(255,gray));
+
+  pixels[i] = gray;
+  pixels[i+1] = gray;
+  pixels[i+2] = gray;
+
+ }
+
+ context.putImageData(imageData,0,0);
+
+ return canvas;
+}
+
+// OCR 결과의 줄바꿈과 공백 정리
+
+function cleanOCRText(text){
+
+ return String(text||'')
+  .replace(/\r/g,'\n')
+  .split('\n')
+  .map(line=>
+   line
+    .replace(/[|]/g,'')
+    .replace(/\s+/g,' ')
+    .trim()
+  )
+  .filter(Boolean)
+  .join(' ')
+  .replace(/\s+/g,' ')
+  .trim()
+  .slice(0,100);
+}
+
+// 사진 속 상품명 인식
 
 async function recognizeItemName(file){
 
@@ -1148,51 +1280,86 @@ async function recognizeItemName(file){
 
   });
 
-  const canvas = document.createElement('canvas');
+  const results = [];
 
-  const context = canvas.getContext('2d');
+  // 네 가지 이미지 보정 방식으로 인식
+  for(let mode=0;mode<4;mode++){
 
-  // 가운데 상단 영역을 잘라냄
+   const canvas = makeOCRCanvas(image,mode);
 
-  const cropWidth = image.width * 0.7;
+   await worker.setParameters({
 
-  const cropHeight = image.height * 0.35;
+    tessedit_pageseg_mode:'6',
 
-  const cropX = image.width * 0.15;
+    preserve_interword_spaces:'1'
 
-  canvas.width = Math.round(cropWidth * 2);
+   });
 
-  canvas.height = Math.round(cropHeight * 2);
+   const {data} = await worker.recognize(canvas);
 
-  context.drawImage(
-   image,
-   cropX,
-   0,
-   cropWidth,
-   cropHeight,
-   0,
-   0,
-   canvas.width,
-   canvas.height
+   // 여러 줄을 위에서 아래 순서로 정렬
+   const lines = (data.lines||[])
+    .filter(line=>
+     line.text &&
+     line.text.trim() &&
+     Number(line.confidence)>=25
+    )
+    .sort((a,b)=>{
+
+     const yDifference =
+      a.bbox.y0-b.bbox.y0;
+
+     if(Math.abs(yDifference)<12){
+
+      return a.bbox.x0-b.bbox.x0;
+
+     }
+
+     return yDifference;
+
+    });
+
+   // 여러 줄을 공백으로 연결
+   const lineText = lines
+    .map(line=>line.text.trim())
+    .filter(Boolean)
+    .join(' ');
+
+   const recognizedText =
+    cleanOCRText(lineText||data.text);
+
+   if(!recognizedText)continue;
+
+   // 평균 신뢰도 계산
+   const confidence = lines.length
+    ? lines.reduce(
+       (sum,line)=>sum+Number(line.confidence||0),
+       0
+      )/lines.length
+    : Number(data.confidence||0);
+
+   results.push({
+
+    text:recognizedText,
+
+    confidence,
+
+    mode
+
+   });
+
+  }
+
+  if(!results.length)return '';
+
+  // 신뢰도가 높은 결과 우선
+  results.sort((a,b)=>
+   b.confidence-a.confidence
   );
 
-  const {data} = await worker.recognize(canvas);
+  console.log('상품명 OCR 결과:',results);
 
-  const lines = (data.lines || [])
-   .filter(line=>
-    line.text &&
-    line.text.trim() &&
-    line.confidence >= 25
-   )
-   .sort((a,b)=>a.bbox.y0-b.bbox.y0);
-
-  if(!lines.length)return '';
-
-  return lines[0].text
-   .replace(/[|]/g,'')
-   .replace(/\s+/g,' ')
-   .trim()
-   .slice(0,100);
+  return results[0].text;
 
  }finally{
 
@@ -1271,7 +1438,9 @@ function renderBulkItems(){
   );
 
   if(category){
+
    category.value = item.category;
+
   }
 
  });
@@ -1288,13 +1457,14 @@ $('bulkImages').addEventListener('change',async()=>{
 
  const validFiles = files.filter(file=>
   file.type.startsWith('image/') &&
-  file.size <= 5*1024*1024
+  file.size<=5*1024*1024
  );
 
- if(validFiles.length !== files.length){
+ if(validFiles.length!==files.length){
 
   $('bulkProgress').textContent =
    '이미지가 아닌 파일 또는 5MB 초과 사진은 제외했어요.';
+
  }
 
  if(!validFiles.length){
@@ -1307,62 +1477,74 @@ $('bulkImages').addEventListener('change',async()=>{
   return;
  }
 
- for(let i=0;i<validFiles.length;i++){
+ const input = $('bulkImages');
 
-  const file = validFiles[i];
+ input.disabled = true;
 
-  $('bulkProgress').textContent =
-   `상품명 인식 중... ${i+1} / ${validFiles.length}`;
+ try{
 
-  const preview = URL.createObjectURL(file);
+  for(let i=0;i<validFiles.length;i++){
 
-  const item = {
+   const file = validFiles[i];
 
-   file,
+   $('bulkProgress').textContent =
+    `상품명 인식 중... ${i+1} / ${validFiles.length}`;
 
-   preview,
+   const preview = URL.createObjectURL(file);
 
-   name:'',
+   const item = {
 
-   category:$('category').value || '',
+    file,
 
-   price:'',
+    preview,
 
-   status:'인식 중...'
+    name:'',
 
-  };
+    category:$('category').value||'',
 
-  bulkItems.push(item);
+    price:'',
 
-  renderBulkItems();
+    status:'인식 중...'
 
-  try{
+   };
 
-   const name = await recognizeItemName(file);
+   bulkItems.push(item);
 
-   item.name = name;
+   renderBulkItems();
 
-   item.status = name
-    ? '상품명을 인식했어요. 확인해 주세요 ♡'
-    : '상품명을 찾지 못했어요. 직접 입력해 주세요.';
+   try{
 
-  }catch(error){
+    const name = await recognizeItemName(file);
 
-   console.error('OCR 오류:',error);
+    item.name = name;
 
-   item.status =
-    '인식 실패 - 상품명을 직접 입력해 주세요.';
+    item.status = name
+     ? '상품명을 인식했어요. 확인해 주세요 ♡'
+     : '상품명을 찾지 못했어요. 직접 입력해 주세요.';
+
+   }catch(error){
+
+    console.error('OCR 오류:',error);
+
+    item.status =
+     '인식 실패 - 상품명을 직접 입력해 주세요.';
+
+   }
+
+   renderBulkItems();
 
   }
 
-  renderBulkItems();
+  $('bulkProgress').textContent =
+   `${bulkItems.length}개의 상품 사진을 준비했어요 ♡`;
+
+ }finally{
+
+  input.disabled = false;
+
+  input.value = '';
 
  }
-
- $('bulkProgress').textContent =
-  `${bulkItems.length}개의 상품 사진을 준비했어요 ♡`;
-
- $('bulkImages').value = '';
 
 });
 
@@ -1374,13 +1556,13 @@ $('bulkList').addEventListener('input',e=>{
 
  const priceIndex = e.target.dataset.bulkPrice;
 
- if(nameIndex !== undefined){
+ if(nameIndex!==undefined){
 
   bulkItems[Number(nameIndex)].name = e.target.value;
 
  }
 
- if(priceIndex !== undefined){
+ if(priceIndex!==undefined){
 
   bulkItems[Number(priceIndex)].price = e.target.value;
 
@@ -1394,7 +1576,7 @@ $('bulkList').addEventListener('change',e=>{
 
  const index = e.target.dataset.bulkCategory;
 
- if(index !== undefined){
+ if(index!==undefined){
 
   bulkItems[Number(index)].category = e.target.value;
 
@@ -1408,11 +1590,15 @@ $('bulkList').addEventListener('click',e=>{
 
  const index = e.target.dataset.bulkRemove;
 
- if(index === undefined)return;
+ if(index===undefined)return;
 
  const item = bulkItems[Number(index)];
 
- if(item)URL.revokeObjectURL(item.preview);
+ if(item){
+
+  URL.revokeObjectURL(item.preview);
+
+ }
 
  bulkItems.splice(Number(index),1);
 
@@ -1427,7 +1613,7 @@ $('bulkList').addEventListener('click',e=>{
 
 $('bulkSaveBtn').addEventListener('click',async()=>{
 
- if(!currentSession || currentSession.user.id !== ADMIN_UID){
+ if(!currentSession || currentSession.user.id!==ADMIN_UID){
 
   alert('관리자 로그인이 필요합니다.');
 
@@ -1456,7 +1642,7 @@ $('bulkSaveBtn').addEventListener('click',async()=>{
  }
 
  if(bulkItems.some(item=>
-  item.price.trim() !== '' &&
+  item.price.trim()!=='' &&
   (!Number.isFinite(Number(item.price)) ||
    Number(item.price)<0)
  )){
@@ -1482,7 +1668,7 @@ $('bulkSaveBtn').addEventListener('click',async()=>{
     `상품 등록 중... ${i+1} / ${bulkItems.length}`;
 
    const ext = item.file.name.split('.').pop()
-    .replace(/[^a-zA-Z0-9]/g,'') || 'jpg';
+    .replace(/[^a-zA-Z0-9]/g,'')||'jpg';
 
    const path = `${crypto.randomUUID()}.${ext}`;
 
@@ -1492,7 +1678,7 @@ $('bulkSaveBtn').addEventListener('click',async()=>{
 
    if(uploadError)throw uploadError;
 
-   const {data:urlData} = supabase.storage
+   const {data:urlData} = await supabase.storage
     .from('product-images')
     .getPublicUrl(path);
 
@@ -1502,7 +1688,7 @@ $('bulkSaveBtn').addEventListener('click',async()=>{
 
     description:'',
 
-    price:item.price.trim() === ''
+    price:item.price.trim()===''
      ? null
      : Math.round(Number(item.price)*10000),
 
